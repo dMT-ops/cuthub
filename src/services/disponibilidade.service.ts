@@ -6,7 +6,7 @@ export interface OcupacaoDoDia {
   /** Faixas de trabalho ativas do profissional no dia da semana informado */
   jornada: { hora_inicio: string; hora_fim: string }[];
   /** Agendamentos e bloqueios que impedem novos atendimentos */
-  ocupados: Intervalo[];
+  ocupados: (Intervalo & { agendamentoId?: string })[];
 }
 
 export const disponibilidadeService = {
@@ -35,7 +35,7 @@ export const disponibilidadeService = {
       // cancelados e faltas liberam o horário.
       supabase
         .from('agendamento')
-        .select('data_hora, data_hora_fim')
+        .select('id, data_hora, data_hora_fim')
         .eq('profissional_id', profissionalId)
         .not('status', 'in', '(cancelado,faltou)')
         .lt('data_hora', fimDia)
@@ -57,6 +57,7 @@ export const disponibilidadeService = {
 
     const ocupados: Intervalo[] = [
       ...agendamentosRes.data.map((a) => ({
+        agendamentoId: a.id,
         inicio: new Date(a.data_hora),
         fim: new Date(a.data_hora_fim),
       })),

@@ -118,6 +118,8 @@ export default function AgendaHome() {
     isLoading,
     isError,
     error,
+    remarcar,
+    isRemarcando,
     atualizarStatus,
     isAtualizando,
     cancelarAgendamento,
@@ -528,10 +530,17 @@ export default function AgendaHome() {
         open={!!agendamentoSelecionado}
         onOpenChange={(open) => !open && setSelectedAppointmentId(null)}
         agendamento={agendamentoSelecionado}
+        barbeariaId={barbeariaId}
+        onRemarcar={tipoDeUsuario === 'owner' || tipoDeUsuario === 'gerente' ? async (agendamento, inicio) => {
+          await remarcar({ agendamento, inicio });
+          setCurrentDate(inicio);
+          setSelectedAppointmentId(null);
+          toast.success('Agendamento remarcado.');
+        } : undefined}
         onUpdateStatus={handleUpdateStatus}
         onCancelar={handleCancelar}
         onExcluir={handleExcluir}
-        isSalvando={isAtualizando || isCancelando || isExcluindo}
+        isSalvando={isRemarcando || isAtualizando || isCancelando || isExcluindo}
       />
 
       <FolgasDialog

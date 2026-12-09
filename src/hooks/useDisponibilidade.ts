@@ -14,7 +14,8 @@ export function useDisponibilidade(
   barbeariaId: string | null | undefined,
   profissionalId: string | null | undefined,
   dia: Date | null,
-  duracaoMinutos: number
+  duracaoMinutos: number,
+  ignorarAgendamentoId?: string
 ) {
   const diaChave = dia ? format(dia, 'yyyy-MM-dd') : null;
 
@@ -29,10 +30,12 @@ export function useDisponibilidade(
     return gerarHorariosDisponiveis({
       dia,
       jornada: query.data.jornada,
-      ocupados: query.data.ocupados,
+      ocupados: ignorarAgendamentoId
+        ? query.data.ocupados.filter(o => o.agendamentoId !== ignorarAgendamentoId)
+        : query.data.ocupados,
       duracaoMinutos,
     });
-  }, [query.data, dia, duracaoMinutos]);
+  }, [query.data, dia, duracaoMinutos, ignorarAgendamentoId]);
 
   return {
     horarios,

@@ -32,6 +32,16 @@ export function useAgendamentos(barbeariaId: string | null, inicio?: string, fim
     enabled: !!barbeariaId && !!inicio && !!fim,
   });
 
+  const remarcacao = useMutation({
+    mutationFn: ({ agendamento, inicio }: { agendamento: AgendamentoComDetalhes; inicio: Date }) =>
+      agendamentosService.remarcar(barbeariaId!, agendamento, inicio),
+    onSettled: invalidarAgenda,
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ['ocupacao_publica'] });
+      queryClient.invalidateQueries({ queryKey: ['meus_agendamentos'] });
+    },
+  });
+
   const criarMutation = useMutation({
     mutationFn: ({ agendamentoData, servicoIds }: { agendamentoData: Omit<AgendamentoInsert, 'data_hora_fim'>, servicoIds: string[] }) => 
       agendamentosService.criarAgendamento(agendamentoData, servicoIds),
@@ -60,6 +70,8 @@ export function useAgendamentos(barbeariaId: string | null, inicio?: string, fim
     isLoading: query.isLoading,
     isError: query.isError,
     error: query.error,
+    remarcar: remarcacao.mutateAsync,
+    isRemarcando: remarcacao.isPending,
     criarAgendamento: criarMutation.mutateAsync,
     isCriando: criarMutation.isPending,
     atualizarStatus: atualizarStatusMutation.mutateAsync,

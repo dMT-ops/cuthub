@@ -1,4 +1,8 @@
-import { format } from 'date-fns';
+import { useState } from 'react';
+import { useDisponibilidade } from '@/hooks/useDisponibilidade';
+import { Input } from '@/components/ui/input';
+import { toast } from 'sonner';
+import { format, parseISO } from 'date-fns';
 import { ptBR } from 'date-fns/locale';
 import { Clock, Phone, Scissors, Trash2, User } from 'lucide-react';
 
@@ -30,6 +34,8 @@ import { formatarMoeda } from '@/lib/utils';
 type StatusAgendamento = Database['public']['Enums']['status_agendamento'];
 
 interface AppointmentDetailsDrawerProps {
+  barbeariaId: string | null;
+  onRemarcar?: (agendamento: AgendamentoComDetalhes, inicio: Date) => Promise<void>;
   open: boolean;
   onOpenChange: (open: boolean) => void;
   agendamento: AgendamentoComDetalhes | null;
@@ -54,6 +60,8 @@ export function AppointmentDetailsDrawer({
   open,
   onOpenChange,
   agendamento,
+  barbeariaId,
+  onRemarcar,
   onUpdateStatus,
   onCancelar,
   onExcluir,
@@ -161,6 +169,11 @@ export function AppointmentDetailsDrawer({
 
           <Separator />
 
+          {agendamento.status === 'confirmado' && onRemarcar && barbeariaId && agendamento.profissional && (
+            <Remarcacao key={agendamento.id + agendamento.data_hora} agendamento={agendamento}
+              barbeariaId={barbeariaId} onRemarcar={onRemarcar} salvando={isSalvando} />
+          )}
+
           {/* Ações */}
           <section className="space-y-3 pb-6">
             <h3 className="text-sm font-medium text-muted-foreground">Mudar status</h3>
@@ -233,5 +246,54 @@ export function AppointmentDetailsDrawer({
         </div>
       </SheetContent>
     </Sheet>
+  );
+}
+
+function Remarcacao({ agendamento, barbeariaId, onRemarcar, salvando }: {
+  agendamento: AgendamentoComDetalhes;
+  barbeariaId: string;
+  onRemarcar: NonNullable<AppointmentDetailsDrawerProps['onRemarcar']>;
+  salvando?: boolean;
+}) {
+  const [aberto, setAberto] = useState(false);
+  const hoje = format(new Date(), 'yyyy-MM-dd');
+  const [data, setData] = useState(() => {
+    const original = format(parseISO(agendamento.data_hora), 'yyyy-MM-dd');
+    return original < hoje ? hoje : original;
+  });
+  const [hora, setHora] = useState('');
+  const duracao = (Date.parse(agendamento.data_hora_fim) - Date.parse(agendamento.data_hora)) / 60000;
+  const { horarios, isLoading, isError } = useDisponibilidade(barbeariaId, agendamento.profissional?.id,
+    aberto && data >= hoje ? parseISO(data) : null, duracao, agendamento.id);
+  const opcoes = horarios.filter(h => h.getTime() !== Date.parse(agendamento.data_hora));
+  const escolhido = opcoes.find(h => h.toISOString() === hora);
+
+  if (!aberto) return <Button variant="outline" disabled={salvando} onClick={() => setAberto(true)}>Remarcar</Button>;
+  return (
+    <form className="space-y-3" onSubmit={async event => {
+      event.preventDefault();
+      if (!escolhido || salvando) return;
+      try {
+        await onRemarcar(agendamento, escolhido);
+      } catch (erro) {
+        toast.error(erro instanceof Error ? erro.message : 'Falha ao remarcar.');
+        setHora('');
+      }
+    }}>
+      <label className="block text-sm">Nova data
+        <Input type="date" required min={hoje} value={data} onChange={e => { setData(e.target.value); setHora(''); }} />
+      </label>
+      <label className="block text-sm">Novo horário
+        <select className="block w-full rounded-md border bg-background p-2" value={hora} onChange={e => setHora(e.target.value)}>
+          <option value="">Escolha um horário</option>
+          {opcoes.map(h => <option key={h.toISOString()} value={h.toISOString()}>{format(h, 'HH:mm')}</option>)}
+        </select>
+      </label>
+      {isLoading && <p role="status">Consultando horários…</p>}
+      {isError && <p role="alert">Falha ao consultar horários.</p>}
+      {data && !isLoading && !isError && !opcoes.length && <p>Nenhum horário disponível neste dia.</p>}
+      <Button type="submit" disabled={!escolhido || salvando}>Confirmar remarcação</Button>
+      <Button type="button" variant="ghost" disabled={salvando} onClick={() => setAberto(false)}>Voltar</Button>
+    </form>
   );
 }
