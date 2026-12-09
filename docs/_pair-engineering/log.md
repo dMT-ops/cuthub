@@ -2099,3 +2099,16 @@ O comentário no código agora diz a regra no lugar onde ela foi violada.
 
 `tsc --noEmit` 0 · `tsc -b` 0 · 125 testes · oxlint 0 erros / 13 warnings ·
 build ok.
+
+## 2026-12-09 — Fuso da remarcação no PR #2
+
+A remarcação usa o fuso cadastrado na barbearia para interpretar a data,
+consultar a jornada e a ocupação e formatar as opções de horário. O serviço
+revalida a vaga nesse mesmo fuso e salva o instante em UTC. A chave de cache
+inclui o fuso para distinguir consultas do mesmo dia com limites diferentes.
+
+No Chromium em UTC, um gerente escolheu 11h para uma barbearia em
+`America/Sao_Paulo`. O banco gravou 14h UTC e o sino do cliente mostrou 11h.
+Uma reserva concorrente, feita antes ou depois da revalidação, preservou
+o horário original e os avisos. Os registros e a conta temporária foram
+removidos. Passaram 125 testes e o build. O lint registrou 13 avisos.

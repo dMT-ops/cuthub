@@ -33,8 +33,11 @@ export function useAgendamentos(barbeariaId: string | null, inicio?: string, fim
   });
 
   const remarcacao = useMutation({
-    mutationFn: ({ agendamento, inicio }: { agendamento: AgendamentoComDetalhes; inicio: Date }) =>
-      agendamentosService.remarcar(barbeariaId!, agendamento, inicio),
+    mutationFn: ({ agendamento, inicio, fusoHorario }: {
+      agendamento: AgendamentoComDetalhes;
+      inicio: Date;
+      fusoHorario: string;
+    }) => agendamentosService.remarcar(barbeariaId!, agendamento, inicio, fusoHorario),
     onSettled: invalidarAgenda,
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ['ocupacao_publica'] });

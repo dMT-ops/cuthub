@@ -3,6 +3,7 @@ import { useDisponibilidade } from '@/hooks/useDisponibilidade';
 import { Input } from '@/components/ui/input';
 import { toast } from 'sonner';
 import { format, parseISO } from 'date-fns';
+import { tz } from '@date-fns/tz';
 import { ptBR } from 'date-fns/locale';
 import { Clock, Phone, Scissors, Trash2, User } from 'lucide-react';
 
@@ -35,6 +36,7 @@ type StatusAgendamento = Database['public']['Enums']['status_agendamento'];
 
 interface AppointmentDetailsDrawerProps {
   barbeariaId: string | null;
+  fusoHorario?: string;
   onRemarcar?: (agendamento: AgendamentoComDetalhes, inicio: Date) => Promise<void>;
   open: boolean;
   onOpenChange: (open: boolean) => void;
@@ -61,6 +63,7 @@ export function AppointmentDetailsDrawer({
   onOpenChange,
   agendamento,
   barbeariaId,
+  fusoHorario,
   onRemarcar,
   onUpdateStatus,
   onCancelar,
@@ -169,9 +172,15 @@ export function AppointmentDetailsDrawer({
 
           <Separator />
 
-          {agendamento.status === 'confirmado' && onRemarcar && barbeariaId && agendamento.profissional && (
-            <Remarcacao key={agendamento.id + agendamento.data_hora} agendamento={agendamento}
-              barbeariaId={barbeariaId} onRemarcar={onRemarcar} salvando={isSalvando} />
+          {agendamento.status === 'confirmado' && onRemarcar && barbeariaId && fusoHorario && agendamento.profissional && (
+            <Remarcacao
+              key={`${agendamento.id}-${agendamento.data_hora}-${fusoHorario}`}
+              agendamento={agendamento}
+              barbeariaId={barbeariaId}
+              fusoHorario={fusoHorario}
+              onRemarcar={onRemarcar}
+              salvando={isSalvando}
+            />
           )}
 
           {/* Ações */}
@@ -249,22 +258,24 @@ export function AppointmentDetailsDrawer({
   );
 }
 
-function Remarcacao({ agendamento, barbeariaId, onRemarcar, salvando }: {
+function Remarcacao({ agendamento, barbeariaId, fusoHorario, onRemarcar, salvando }: {
   agendamento: AgendamentoComDetalhes;
   barbeariaId: string;
+  fusoHorario: string;
   onRemarcar: NonNullable<AppointmentDetailsDrawerProps['onRemarcar']>;
   salvando?: boolean;
 }) {
   const [aberto, setAberto] = useState(false);
-  const hoje = format(new Date(), 'yyyy-MM-dd');
+  const noFusoDaBarbearia = { in: tz(fusoHorario) };
+  const hoje = format(new Date(), 'yyyy-MM-dd', noFusoDaBarbearia);
   const [data, setData] = useState(() => {
-    const original = format(parseISO(agendamento.data_hora), 'yyyy-MM-dd');
+    const original = format(parseISO(agendamento.data_hora), 'yyyy-MM-dd', noFusoDaBarbearia);
     return original < hoje ? hoje : original;
   });
   const [hora, setHora] = useState('');
   const duracao = (Date.parse(agendamento.data_hora_fim) - Date.parse(agendamento.data_hora)) / 60000;
   const { horarios, isLoading, isError } = useDisponibilidade(barbeariaId, agendamento.profissional?.id,
-    aberto && data >= hoje ? parseISO(data) : null, duracao, agendamento.id);
+    aberto && data >= hoje ? parseISO(data, noFusoDaBarbearia) : null, duracao, agendamento.id);
   const opcoes = horarios.filter(h => h.getTime() !== Date.parse(agendamento.data_hora));
   const escolhido = opcoes.find(h => h.toISOString() === hora);
 
@@ -280,6 +291,7 @@ function Remarcacao({ agendamento, barbeariaId, onRemarcar, salvando }: {
         setHora('');
       }
     }}>
+      <p className="text-sm text-muted-foreground">Horários no fuso da barbearia ({fusoHorario}).</p>
       <label className="block text-sm">Nova data
         <Input type="date" required min={hoje} value={data} onChange={e => { setData(e.target.value); setHora(''); }} />
       </label>

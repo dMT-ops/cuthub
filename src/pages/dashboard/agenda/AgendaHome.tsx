@@ -96,7 +96,8 @@ export default function AgendaHome() {
     [profissionais, perfil]
   );
   const profissionalDaFolga = ehProfissional ? (fichaDoUsuario?.id ?? null) : selectedProfissionalId;
-  const { configuracao } = useBarbeariaAtual();
+  const { barbearia, configuracao } = useBarbeariaAtual();
+  const fusoHorario = barbearia?.fuso_horario;
 
   // Calcular Range de Datas baseado na View
   const dateRange = useMemo(() => {
@@ -531,9 +532,10 @@ export default function AgendaHome() {
         onOpenChange={(open) => !open && setSelectedAppointmentId(null)}
         agendamento={agendamentoSelecionado}
         barbeariaId={barbeariaId}
-        onRemarcar={tipoDeUsuario === 'owner' || tipoDeUsuario === 'gerente' ? async (agendamento, inicio) => {
-          await remarcar({ agendamento, inicio });
-          setCurrentDate(inicio);
+        fusoHorario={fusoHorario}
+        onRemarcar={fusoHorario && (tipoDeUsuario === 'owner' || tipoDeUsuario === 'gerente') ? async (agendamento, inicio) => {
+          await remarcar({ agendamento, inicio, fusoHorario });
+          setCurrentDate(new Date(inicio.getTime()));
           setSelectedAppointmentId(null);
           toast.success('Agendamento remarcado.');
         } : undefined}
