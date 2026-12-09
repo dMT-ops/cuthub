@@ -37,10 +37,10 @@ foi aberta — não há ordem na fila.
   capa no instante da captura. Fechar pede `loader` na rota — e a Decisão 2 de
   02/10 já diz como: o `loader` só chama `ensureQueryData`, nunca fetch próprio.
   O custo é trocar o `Skeleton` por navegação que espera. **Decisão de produto.**
-- 🟠 **A F14.2 nunca foi vista em uso real.** Os gatilhos e o resumo estão
-  provados em `BEGIN/ROLLBACK`, e o sino renderiza os tipos novos sem código
-  novo (ele não ramifica por `tipo`) — mas ninguém viu uma notificação de
-  remarcação chegar na tela. Falta um passeio pelo app.
+- **Remarcação validada no painel em 09/12.** Na agenda da conta de dono,
+  o mesmo agendamento confirmado foi remarcado para 11h e depois para 12h.
+  Na sessão do cliente, o sino exibiu o segundo aviso e removeu o anterior.
+  O clique abriu Meus agendamentos. O registro de demonstração foi removido.
 - 🟡 **O painel e o console do admin não têm movimento nenhum** — nem
   `viewTransition` nos links, nem revelação de rolagem. A assimetria com a área
   do cliente e a landing é deliberada (o painel é ferramenta de trabalho), mas

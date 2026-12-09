@@ -1,6 +1,10 @@
 import { supabase } from '@/lib/supabase';
 import type { Database } from '@/types/database.types';
 import { addMinutes, parseISO, formatISO } from 'date-fns';
+import { TZDate } from '@date-fns/tz';
+
+import { disponibilidadeService } from './disponibilidade.service';
+import { gerarHorariosDisponiveis } from '@/lib/disponibilidade';
 
 type Agendamento = Database['public']['Tables']['agendamento']['Row'];
 type AgendamentoInsert = Database['public']['Tables']['agendamento']['Insert'];
@@ -22,6 +26,36 @@ export type AgendamentoComDetalhes = {
 };
 
 export const agendamentosService = {
+  async remarcar(
+    barbeariaId: string,
+    agendamento: AgendamentoComDetalhes,
+    inicio: Date,
+    fusoHorario: string
+  ) {
+    const profissionalId = agendamento.profissional?.id;
+    if (!profissionalId) throw new Error('Profissional indisponível.');
+    const duracao = Date.parse(agendamento.data_hora_fim) - Date.parse(agendamento.data_hora);
+    const diaNaBarbearia = new TZDate(inicio.getTime(), fusoHorario);
+    const ocupacao = await disponibilidadeService.obterOcupacaoDoDia(barbeariaId, profissionalId, diaNaBarbearia);
+    const horarios = gerarHorariosDisponiveis({
+      dia: diaNaBarbearia,
+      jornada: ocupacao.jornada,
+      ocupados: ocupacao.ocupados.filter(o => o.agendamentoId !== agendamento.id),
+      duracaoMinutos: duracao / 60000,
+    });
+    if (!horarios.some(h => h.getTime() === inicio.getTime())) throw new Error('Horário indisponível.');
+
+    const { data, error } = await supabase.from('agendamento')
+      .update({ data_hora: new Date(inicio.getTime()).toISOString(), data_hora_fim: new Date(inicio.getTime() + duracao).toISOString() })
+      .eq('id', agendamento.id).eq('barbearia_id', barbeariaId).eq('status', 'confirmado')
+      .eq('profissional_id', profissionalId)
+      .eq('data_hora', agendamento.data_hora).eq('data_hora_fim', agendamento.data_hora_fim)
+      .select('id').maybeSingle();
+    if (error?.code === '23P01') throw new Error('Este horário acabou de ser ocupado.');
+    if (error) throw new Error(error.message);
+    if (!data) throw new Error('O agendamento mudou. Confira os dados atualizados.');
+  },
+
   async listarPorPeriodo(barbeariaId: string, inicio: string, fim: string): Promise<AgendamentoComDetalhes[]> {
     const { data, error } = await supabase
       .from('agendamento')

@@ -96,7 +96,8 @@ export default function AgendaHome() {
     [profissionais, perfil]
   );
   const profissionalDaFolga = ehProfissional ? (fichaDoUsuario?.id ?? null) : selectedProfissionalId;
-  const { configuracao } = useBarbeariaAtual();
+  const { barbearia, configuracao } = useBarbeariaAtual();
+  const fusoHorario = barbearia?.fuso_horario;
 
   // Calcular Range de Datas baseado na View
   const dateRange = useMemo(() => {
@@ -118,6 +119,8 @@ export default function AgendaHome() {
     isLoading,
     isError,
     error,
+    remarcar,
+    isRemarcando,
     atualizarStatus,
     isAtualizando,
     cancelarAgendamento,
@@ -528,10 +531,18 @@ export default function AgendaHome() {
         open={!!agendamentoSelecionado}
         onOpenChange={(open) => !open && setSelectedAppointmentId(null)}
         agendamento={agendamentoSelecionado}
+        barbeariaId={barbeariaId}
+        fusoHorario={fusoHorario}
+        onRemarcar={fusoHorario && (tipoDeUsuario === 'owner' || tipoDeUsuario === 'gerente') ? async (agendamento, inicio) => {
+          await remarcar({ agendamento, inicio, fusoHorario });
+          setCurrentDate(new Date(inicio.getTime()));
+          setSelectedAppointmentId(null);
+          toast.success('Agendamento remarcado.');
+        } : undefined}
         onUpdateStatus={handleUpdateStatus}
         onCancelar={handleCancelar}
         onExcluir={handleExcluir}
-        isSalvando={isAtualizando || isCancelando || isExcluindo}
+        isSalvando={isRemarcando || isAtualizando || isCancelando || isExcluindo}
       />
 
       <FolgasDialog
