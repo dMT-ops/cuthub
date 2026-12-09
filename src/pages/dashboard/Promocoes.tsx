@@ -100,7 +100,7 @@ export default function Promocoes() {
             const s = situacao(p);
             return (
               <li key={p.id} className="flex flex-wrap items-center gap-3 p-4">
-                <span className="inline-flex h-11 w-11 shrink-0 items-center justify-center rounded-lg bg-primary/10 text-sm font-semibold text-primary">
+                <span className="inline-flex h-11 w-11 shrink-0 items-center justify-center rounded-lg bg-primary/10 text-sm font-semibold text-foreground">
                   {Number(p.desconto_percentual)}%
                 </span>
 
