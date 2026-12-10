@@ -21,6 +21,12 @@ Se alguém ocupar a vaga durante o login ou antes do envio, a tela volta à esco
 
 A retomada pelo login expira em 30 minutos. Preencha as preferências em texto livre após entrar. A criação de conta e a retomada em outro dispositivo ficam fora desse fluxo.
 
+### Recuperar uma confirmação sem resposta
+
+Se a confirmação da reserva ficar sem resposta, mantenha a tela aberta e clique em **Verificar e tentar de novo** quando a conexão voltar. Se a reserva já foi registrada, o CutHub abre **Meus agendamentos**. Se a consulta não encontrar a tentativa, o CutHub reenvia a mesma solicitação com o mesmo identificador. Se a consulta falhar, o botão permanece disponível para uma nova verificação.
+
+Se você já fechou ou recarregou a página, confira **Meus agendamentos** antes de fazer outra reserva. A tela mantém o identificador da tentativa em memória enquanto está aberta.
+
 ### Remarcar um atendimento
 
 Na **Agenda**, abra um agendamento confirmado, clique em **Remarcar** e escolha a nova data e o horário disponível no fuso da barbearia. Donos e gerentes podem fazer essa alteração. O atendimento mantém o profissional, a duração e o status. Se outra reserva ocupar o horário, o painel avisa e preserva o agendamento anterior. O sino apresenta o aviso mais recente de remarcação daquele atendimento. Se cliente e profissional usam a mesma conta, chega um único aviso que abre **Meus agendamentos**. Quem fez a alteração não recebe esse aviso.
@@ -68,6 +74,8 @@ As contas abaixo usam a senha `senha123` no Supabase local.
 
 ## Validação
 
+A recuperação de reservas depende da migração [`00034`](supabase/migrations/00034_reserva_publica_idempotente.sql). Ela grava a reserva e o resultado da tentativa na mesma transação, restringe a consulta à conta que iniciou a tentativa e devolve o mesmo resultado para reenvios com a mesma chave. Em qualquer ambiente que receba a mudança, aplique a migração antes de disponibilizar o frontend que usa as novas funções.
+
 Com `.env.local` configurado, use:
 
 ```bash
@@ -78,10 +86,11 @@ npm run build
 
 O build executa `tsc -b` antes de gerar o bundle. Para conferir alterações de interface, abra o fluxo no navegador com o Supabase local.
 
-Com o Supabase local iniciado e os dados de demonstração carregados, execute os quatro testes SQL dos avisos de remarcação. A suíte usa uma transação e desfaz os dados criados ao terminar.
+Com o Supabase local iniciado e os dados de demonstração carregados, execute as suítes SQL dos avisos de remarcação e da recuperação de reservas. As suítes desfazem os dados de teste ao terminar.
 
 ```bash
 npx supabase test db supabase/tests/aviso_unico_de_remarcacao.sql
+npx supabase test db supabase/tests/reserva_publica_idempotente.sql
 ```
 
 ## Estrutura

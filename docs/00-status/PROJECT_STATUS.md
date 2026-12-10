@@ -9,9 +9,16 @@
 - **Remarcação no painel.** Donos e gerentes podem escolher um novo horário disponível para um agendamento confirmado. O cálculo usa o fuso cadastrado na barbearia. Em caso de disputa por uma vaga, o painel avisa e preserva o horário anterior. [PR #2](https://github.com/dMT-ops/cuthub/pull/2)
 - **Avisos de remarcação.** Quando cliente e profissional têm contas distintas, cada um recebe o novo horário no sino. Quem remarca fica sem aviso desse atendimento, inclusive se tiver recebido a remarcação anterior. Se uma única conta ocupa os dois papéis no mesmo atendimento e outra pessoa remarca, ela recebe um único aviso que abre **Meus agendamentos**. Essa regra foi validada no preview com a migração `00033`.
 - **Contraste em Promoções.** O percentual foi medido em 14,46:1 no tema claro e 15,12:1 no escuro, acima da meta de 4,5:1 nos dois temas. [PR #3](https://github.com/dMT-ops/cuthub/pull/3)
-- **Fase 14.** O caixa do profissional e os avisos no sino foram entregues. O banco local conta com 33 migrações, incluindo lembretes, resumo de agenda e monitoramento de tarefas agendadas.
+- **Fase 14.** O caixa do profissional e os avisos no sino foram entregues. As migrações de lembretes, resumo de agenda e monitoramento de tarefas agendadas foram validadas localmente.
 
 ## Evidência de validação
+
+A recuperação da reserva sem resposta foi validada no Chromium e no Supabase
+local com a migração `00034`. A interface consultou a tentativa antes de
+reenviar quando a conexão caiu antes da gravação. Quando a resposta se perdeu
+depois da gravação, a consulta encontrou a reserva existente. Dois envios
+simultâneos com a mesma chave retornaram o mesmo ID. A suíte SQL também
+verificou que outra conta não consegue consultar a tentativa.
 
 No Financeiro, o Chromium com o Supabase local confirmou que uma falha
 simulada na consulta de atendimentos exibe um aviso com **Tentar de novo**.

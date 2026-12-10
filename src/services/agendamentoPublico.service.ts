@@ -15,6 +15,7 @@ export interface PedidoDeAgendamento {
 }
 
 export class HorarioPublicoIndisponivel extends Error {}
+export class ResultadoDeReservaIncerto extends Error {}
 
 /**
  * O agendamento pelo lado de fora passa inteiro por RPC, e não pelas tabelas.
@@ -24,8 +25,8 @@ export class HorarioPublicoIndisponivel extends Error {}
  * as policies são `barbearia_id = get_barbearia_do_usuario()` e ele não pertence
  * a barbearia nenhuma. Medido antes de escrever (ver `00019`).
  *
- * As duas funções do banco são a fronteira: elas validam catálogo, profissional,
- * serviços, jornada e bloqueio antes de gravar qualquer coisa.
+ * As funções do banco são a fronteira: elas validam catálogo, profissional,
+ * serviços, jornada e bloqueio e registram o resultado de cada tentativa.
  */
 export const agendamentoPublicoService = {
   /**
@@ -65,16 +66,26 @@ export const agendamentoPublicoService = {
     };
   },
 
-  async agendar(pedido: PedidoDeAgendamento): Promise<string> {
-    const { data, error } = await supabase.rpc('agendar_como_cliente', {
+  async consultarTentativa(tentativaId: string): Promise<string | null> {
+    const { data, error } = await supabase
+      .rpc('consultar_tentativa_de_reserva', { p_tentativa_id: tentativaId })
+      .abortSignal(AbortSignal.timeout(15_000));
+    if (error) throw new ResultadoDeReservaIncerto();
+    return data;
+  },
+
+  async agendar(pedido: PedidoDeAgendamento, tentativaId: string): Promise<string> {
+    const { data, error, status } = await supabase.rpc('agendar_com_tentativa', {
+      p_tentativa_id: tentativaId,
       p_barbearia_id: pedido.barbeariaId,
       p_profissional_id: pedido.profissionalId,
       p_servico_ids: pedido.servicoIds,
       p_data_hora: pedido.dataHora.toISOString(),
       p_observacoes: pedido.observacoes ?? undefined,
-    });
+    }).abortSignal(AbortSignal.timeout(15_000));
 
     if (error) {
+      if (status === 0 || status === 408 || status >= 500) throw new ResultadoDeReservaIncerto();
       if (error.code === '23P01') {
         throw new HorarioPublicoIndisponivel('Este horário acabou de ser ocupado. Escolha outro.');
       }
@@ -82,7 +93,8 @@ export const agendamentoPublicoService = {
       if (horarioInvalido) throw new HorarioPublicoIndisponivel(horarioInvalido[1]);
       throw new Error(traduzir(error.message));
     }
-    return data as string;
+    if (!data) throw new ResultadoDeReservaIncerto();
+    return data;
   },
 };
 
@@ -99,6 +111,7 @@ const HORARIOS_INVALIDOS: Array<[string, string]> = [
 ];
 
 const MENSAGENS: Array<[string, string]> = [
+  ['Agendamento desta tentativa foi removido', 'O agendamento desta tentativa foi removido. Confira em Meus agendamentos.'],
   ['Selecione ao menos um servico', 'Selecione ao menos um serviço.'],
   ['Algum servico selecionado nao esta disponivel', 'Algum serviço escolhido não está mais disponível.'],
   ['Profissional indisponivel', 'Este profissional não está disponível nesta barbearia.'],
