@@ -25,6 +25,12 @@ A retomada pelo login expira em 30 minutos. Preencha as preferências em texto l
 
 Na **Agenda**, abra um agendamento confirmado, clique em **Remarcar** e escolha a nova data e o horário disponível no fuso da barbearia. Donos e gerentes podem fazer essa alteração. O atendimento mantém o profissional, a duração e o status. Se outra reserva ocupar o horário, o painel avisa e preserva o agendamento anterior. O sino apresenta o aviso mais recente de remarcação daquele atendimento. Se cliente e profissional usam a mesma conta, chega um único aviso que abre **Meus agendamentos**. Quem fez a alteração não recebe esse aviso.
 
+### Conferir atendimentos a lançar no Financeiro
+
+Na visão de gestão do **Financeiro**, o bloco de atendimentos a lançar confere os atendimentos concluídos do período. A mensagem de que todos já estão lançados aparece somente quando a consulta termina com sucesso e não encontra pendências.
+
+Se a consulta falhar, o bloco exibe **Não foi possível conferir os atendimentos**. Clique em **Tentar de novo** para repetir só essa consulta no período selecionado.
+
 ## Desenvolvimento local
 
 Use Node.js 22.12 ou superior (Node.js 24 recomendado), npm e Docker em execução. Na raiz do repositório:

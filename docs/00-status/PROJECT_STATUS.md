@@ -13,6 +13,12 @@
 
 ## Evidência de validação
 
+No Financeiro, o Chromium com o Supabase local confirmou que uma falha
+simulada na consulta de atendimentos exibe um aviso com **Tentar de novo**.
+O aviso reaparece se a falha persistir. Quando a consulta volta a responder,
+o bloco mostra os atendimentos pendentes ou informa que todos foram lançados,
+conforme os dados do período.
+
 Na retomada da reserva pública, o cliente volta à mesma barbearia depois de
 entrar com uma conta existente. A tela restaura
 serviços, profissional e dia e consulta a disponibilidade antes de recuperar

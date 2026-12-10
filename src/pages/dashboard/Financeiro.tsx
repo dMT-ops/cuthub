@@ -83,7 +83,7 @@ export default function Financeiro() {
     barbeariaId,
     periodo
   );
-  const { atendimentos, isLoading: carregandoAtendimentos } = useAtendimentosAReceber(
+  const { atendimentos, isPending, isFetching, isError: erroAtendimentos, refetch } = useAtendimentosAReceber(
     barbeariaId,
     periodo.inicio,
     periodo.fim
@@ -224,7 +224,10 @@ export default function Financeiro() {
       <div className="grid gap-4 xl:grid-cols-2">
         <AtendimentosAReceber
           atendimentos={atendimentos}
-          isLoading={carregandoAtendimentos}
+          isPending={isPending}
+          isFetching={isFetching}
+          isError={erroAtendimentos}
+          onRetry={() => void refetch()}
           periodo={periodo}
         />
         <ComissoesAPagar
