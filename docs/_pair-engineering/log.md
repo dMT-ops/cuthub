@@ -2244,3 +2244,19 @@ barbearia, o agrupamento de entradas sem forma, o estado vazio e a recuperação
 de uma falha simulada nas entradas. A visão diária ficou oculta no perfil
 profissional. Os dados temporários foram removidos. Passaram 139 testes e o
 build. O lint registrou 13 avisos e zero erros.
+
+## Revisão de preço e duração na reserva pública
+
+A migração 00035 valida o preço em centavos e a duração de cada serviço
+contra a oferta exibida ao cliente. A consulta trava a versão das linhas
+até o fim da gravação. Quando os dados divergem, a tela apresenta os valores
+antigos e novos e pede novo aceite. A grade é consultada de novo. Se o horário
+deixou de comportar o atendimento, a tela mantém os serviços e pede outra
+hora. Uma tentativa já gravada continua recuperável pela mesma chave.
+
+No Chromium com emulação de iPhone e Supabase local, testei aumento de preço
+e duração com o horário livre e duração maior que a janela restante.
+Nenhum cenário gravou antes do novo aceite. Também repeti os testes de
+perda de resposta, reenvio simultâneo e isolamento por conta. Os dados
+temporários foram removidos. Passaram 141 testes da aplicação, seis
+verificações SQL e o build. O lint apresentou 13 avisos e zero erros.

@@ -1,5 +1,6 @@
 import { supabase } from '@/lib/supabase';
 import type { Intervalo } from '@/lib/disponibilidade';
+import { lerOfertaDeReserva, type OfertaDeReserva } from '@/lib/oferta-reserva';
 
 export interface OcupacaoDoDia {
   jornada: { hora_inicio: string; hora_fim: string }[];
@@ -12,10 +13,19 @@ export interface PedidoDeAgendamento {
   servicoIds: string[];
   dataHora: Date;
   observacoes?: string | null;
+  oferta: OfertaDeReserva;
 }
 
 export class HorarioPublicoIndisponivel extends Error {}
 export class ResultadoDeReservaIncerto extends Error {}
+export class OfertaDeReservaAlterada extends Error {
+  readonly oferta: OfertaDeReserva;
+
+  constructor(oferta: OfertaDeReserva) {
+    super('Revise as alterações antes de confirmar.');
+    this.oferta = oferta;
+  }
+}
 
 /**
  * O agendamento pelo lado de fora passa inteiro por RPC, e não pelas tabelas.
@@ -75,16 +85,24 @@ export const agendamentoPublicoService = {
   },
 
   async agendar(pedido: PedidoDeAgendamento, tentativaId: string): Promise<string> {
-    const { data, error, status } = await supabase.rpc('agendar_com_tentativa', {
+    const { data, error, status } = await supabase.rpc('agendar_com_oferta', {
       p_tentativa_id: tentativaId,
       p_barbearia_id: pedido.barbeariaId,
       p_profissional_id: pedido.profissionalId,
       p_servico_ids: pedido.servicoIds,
       p_data_hora: pedido.dataHora.toISOString(),
+      p_oferta: pedido.oferta,
       p_observacoes: pedido.observacoes ?? undefined,
     }).abortSignal(AbortSignal.timeout(15_000));
 
     if (error) {
+      if (error.code === 'PT409' && error.message === 'Oferta da reserva mudou') {
+        let detalhes: unknown;
+        try { detalhes = JSON.parse(error.details); } catch { /* Resposta sem dados utilizáveis. */ }
+        const oferta = lerOfertaDeReserva(detalhes, pedido.servicoIds);
+        if (oferta) throw new OfertaDeReservaAlterada(oferta);
+        throw new Error('A oferta mudou. Atualize a página para consultar o preço e a duração.');
+      }
       if (status === 0 || status === 408 || status >= 500) throw new ResultadoDeReservaIncerto();
       if (error.code === '23P01') {
         throw new HorarioPublicoIndisponivel('Este horário acabou de ser ocupado. Escolha outro.');

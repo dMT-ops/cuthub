@@ -1,6 +1,7 @@
 # Documentação do CutHub
 
-- [README do projeto](../README.md) para instalação, contas de demonstração, arquitetura e uso da remarcação.
+- [README do projeto](../README.md) para instalação, contas de demonstração, arquitetura, reserva pública, remarcação e conferência diária.
+- [Verificações SQL](../README.md#validação) para avisos de remarcação, recuperação de reservas e revisão de preço e duração.
 - [Estado atual](00-status/PROJECT_STATUS.md) para entregas integradas, evidências de validação e pendências.
 - [Regras do projeto](../CLAUDE.md) para contribuição.
 - [Relatório acadêmico](11-documentacao/01-introducao.md) e [cronograma de atividades](11-documentacao/02-apendice-a-cronograma.md).

@@ -1,9 +1,12 @@
+import { lerOfertaDeReserva, type OfertaDeReserva } from './oferta-reserva';
+
 export interface RetomadaDeReserva {
   slug: string;
   servicoIds: string[];
   profissionalId: string;
   horario: number;
   criadoEm: number;
+  oferta?: OfertaDeReserva;
 }
 
 const VALIDADE_MS = 30 * 60_000;
@@ -24,5 +27,6 @@ export function lerRetomadaDeReserva(state: unknown, agora = Date.now()): Retoma
   ) return null;
 
   const { slug, servicoIds, profissionalId, horario, criadoEm } = reserva;
-  return { slug, servicoIds, profissionalId, horario, criadoEm };
+  const oferta = lerOfertaDeReserva(reserva.oferta, servicoIds);
+  return { slug, servicoIds, profissionalId, horario, criadoEm, ...(oferta && { oferta }) };
 }
