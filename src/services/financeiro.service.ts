@@ -38,6 +38,7 @@ export type ComissaoAPagar = ComissaoApurada;
 export interface ListarLancamentosOptions {
   inicio?: string;
   fim?: string;
+  fimExclusivo?: boolean;
   tipo?: TipoLancamento;
   categoria?: CategoriaLancamento;
 }
@@ -55,7 +56,9 @@ export const financeiroService = {
       query = query.gte('data_lancamento', options.inicio);
     }
     if (options?.fim) {
-      query = query.lte('data_lancamento', options.fim);
+      query = options.fimExclusivo
+        ? query.lt('data_lancamento', options.fim)
+        : query.lte('data_lancamento', options.fim);
     }
     if (options?.tipo) {
       query = query.eq('tipo', options.tipo);
@@ -163,41 +166,47 @@ export const financeiroService = {
    * Não existe geração automática de receita no banco: o caixa só registra o que o
    * gestor confirmar. Esta consulta existe para que nada seja esquecido.
    */
-  async listarAtendimentosAReceber(barbeariaId: string, inicio: string, fim: string): Promise<AtendimentoAReceber[]> {
-    const [atendimentosRes, lancamentosRes] = await Promise.all([
-      supabase
-        .from('agendamento')
-        .select(`
-          id, data_hora,
-          cliente:cliente ( nome ),
-          profissional:profissional ( id, nome ),
-          agendamento_servico ( preco_cobrado, servico:servico ( nome ) )
-        `)
-        .eq('barbearia_id', barbeariaId)
-        .eq('status', 'concluido')
-        .gte('data_hora', inicio)
-        .lte('data_hora', fim)
-        .order('data_hora', { ascending: false }),
+  async listarAtendimentosAReceber(
+    barbeariaId: string, inicio: string, fim: string, fimExclusivo = false
+  ): Promise<AtendimentoAReceber[]> {
+    const atendimentos = supabase
+      .from('agendamento')
+      .select(`
+        id, data_hora,
+        cliente:cliente ( nome ),
+        profissional:profissional ( id, nome ),
+        agendamento_servico ( preco_cobrado, servico:servico ( nome ) )
+      `)
+      .eq('barbearia_id', barbeariaId)
+      .eq('status', 'concluido')
+      .gte('data_hora', inicio)
+      .order('data_hora', { ascending: false });
 
-      // Só a receita de atendimento marca o agendamento como já lançado. Sem este
-      // filtro, um lançamento de comissão (que aponta para o mesmo agendamento)
-      // tiraria o atendimento da lista e a receita nunca seria registrada.
-      // Mesmo escopo do índice lancamento_atendimento_unico_por_agendamento (00013).
-      supabase
+    const { data: concluidos, error } = await (fimExclusivo
+      ? atendimentos.lt('data_hora', fim)
+      : atendimentos.lte('data_hora', fim));
+    if (error) throw new Error(`Falha ao listar atendimentos concluídos: ${error.message}`);
+
+    // Consulte os vínculos das reservas exibidas, inclusive as receitas
+    // registradas em outro dia. Lotes curtos mantêm a URL da consulta pequena.
+    const jaLancados = new Set<string | null>();
+    const ids = concluidos.map((a) => a.id);
+    const tamanhoDoLote = 100;
+    for (let inicioDoLote = 0; inicioDoLote < ids.length; inicioDoLote += tamanhoDoLote) {
+      const lancamentosRes = await supabase
         .from('lancamento_financeiro')
         .select('agendamento_id')
         .eq('barbearia_id', barbeariaId)
         .eq('tipo', 'entrada')
         .eq('categoria', 'atendimento')
-        .not('agendamento_id', 'is', null),
-    ]);
+        .in('agendamento_id', ids.slice(inicioDoLote, inicioDoLote + tamanhoDoLote));
+      if (lancamentosRes.error) {
+        throw new Error(`Falha ao verificar lançamentos existentes: ${lancamentosRes.error.message}`);
+      }
+      for (const lancamento of lancamentosRes.data) jaLancados.add(lancamento.agendamento_id);
+    }
 
-    if (atendimentosRes.error) throw new Error(`Falha ao listar atendimentos concluídos: ${atendimentosRes.error.message}`);
-    if (lancamentosRes.error) throw new Error(`Falha ao verificar lançamentos existentes: ${lancamentosRes.error.message}`);
-
-    const jaLancados = new Set(lancamentosRes.data.map((l) => l.agendamento_id));
-
-    return (atendimentosRes.data as any[])
+    return concluidos
       .filter((a) => !jaLancados.has(a.id))
       .map((a) => ({
         agendamentoId: a.id,

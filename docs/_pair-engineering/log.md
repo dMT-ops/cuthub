@@ -2228,3 +2228,19 @@ que dois envios simultâneos retornam o mesmo ID com uma única gravação.
 Os cenários de retomada após o login também passaram. Removi os registros
 temporários. Passaram 135 testes da aplicação, sete verificações SQL e o
 build. O lint registrou 13 avisos e zero erros.
+
+## Conferência diária no Financeiro
+
+A visão de dono e gerente reúne as entradas por forma de pagamento e os
+atendimentos concluídos ainda a lançar. É uma consulta de leitura separada
+da visão mensal. As entradas seguem a data do lançamento e as pendências
+seguem a data do atendimento, ambas no fuso cadastrado da barbearia.
+Uma receita vinculada quita a pendência mesmo quando foi lançada em outro
+dia. O limite final é exclusivo, na virada para o dia seguinte.
+
+No Chromium em UTC com o Supabase local, conferi os dois lados da meia-noite
+de São Paulo, incluindo o último microssegundo, um lançamento em outra
+barbearia, o agrupamento de entradas sem forma, o estado vazio e a recuperação
+de uma falha simulada nas entradas. A visão diária ficou oculta no perfil
+profissional. Os dados temporários foram removidos. Passaram 139 testes e o
+build. O lint registrou 13 avisos e zero erros.

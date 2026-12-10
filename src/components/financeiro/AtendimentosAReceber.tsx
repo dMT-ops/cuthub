@@ -1,5 +1,6 @@
 import { useState } from 'react';
 import { format } from 'date-fns';
+import { TZDate } from '@date-fns/tz';
 import { CheckCircle2, Loader2 } from 'lucide-react';
 import { toast } from 'sonner';
 
@@ -17,6 +18,8 @@ interface AtendimentosAReceberProps {
   isError: boolean;
   onRetry: () => void;
   periodo: { inicio: string; fim: string };
+  somenteLeitura?: boolean;
+  fusoHorario?: string;
 }
 
 /**
@@ -26,10 +29,10 @@ interface AtendimentosAReceberProps {
  * gestor. Esta lista existe para que nenhum atendimento concluído seja esquecido.
  */
 export function AtendimentosAReceber({
-  atendimentos, isPending, isFetching, isError, onRetry, periodo,
+  atendimentos, isPending, isFetching, isError, onRetry, periodo, somenteLeitura, fusoHorario,
 }: AtendimentosAReceberProps) {
   const { barbeariaId, user } = useAuth();
-  const { criarLancamento } = useFinanceiro(barbeariaId, periodo);
+  const { criarLancamento } = useFinanceiro(somenteLeitura ? undefined : barbeariaId, periodo);
   const [registrandoId, setRegistrandoId] = useState<string | null>(null);
 
   const registrar = async (atendimento: AtendimentoAReceber) => {
@@ -113,7 +116,10 @@ export function AtendimentosAReceber({
                 <span className="text-muted-foreground font-normal"> · {atendimento.servicos}</span>
               </p>
               <p className="text-xs text-muted-foreground">
-                {format(new Date(atendimento.dataHora), 'dd/MM/yyyy HH:mm')}
+                {format(
+                  fusoHorario ? new TZDate(atendimento.dataHora, fusoHorario) : new Date(atendimento.dataHora),
+                  'dd/MM/yyyy HH:mm'
+                )}
                 {atendimento.profissionalNome && ` · ${atendimento.profissionalNome}`}
               </p>
             </div>
@@ -121,7 +127,7 @@ export function AtendimentosAReceber({
               <span className="font-semibold text-green-600 dark:text-green-400">
                 {formatarMoeda(atendimento.valor)}
               </span>
-              <Button
+              {!somenteLeitura && <Button
                 size="sm"
                 variant="outline"
                 disabled={registrandoId === atendimento.agendamentoId}
@@ -131,7 +137,7 @@ export function AtendimentosAReceber({
                   <Loader2 className="mr-2 h-3.5 w-3.5 animate-spin" />
                 )}
                 Lançar
-              </Button>
+              </Button>}
             </div>
           </li>
         ))}

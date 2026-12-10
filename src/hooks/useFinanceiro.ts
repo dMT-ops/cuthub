@@ -20,6 +20,14 @@ const LANCAMENTOS_VAZIOS: LancamentoComDetalhes[] = [];
 const ATENDIMENTOS_VAZIOS: AtendimentoAReceber[] = [];
 const COMISSOES_VAZIAS: ComissaoAPagar[] = [];
 
+export function useLancamentos(barbeariaId: string | null | undefined, options?: ListarLancamentosOptions) {
+  return useQuery({
+    queryKey: ['lancamentos', barbeariaId, options],
+    queryFn: () => financeiroService.listarLancamentos(barbeariaId!, options),
+    enabled: !!barbeariaId,
+  });
+}
+
 export function useFinanceiro(
   barbeariaId: string | null | undefined,
   options?: ListarLancamentosOptions
@@ -40,11 +48,7 @@ export function useFinanceiro(
     queryClient.invalidateQueries({ queryKey: ['despesas_ja_lancadas', barbeariaId] });
   };
 
-  const query = useQuery({
-    queryKey: ['lancamentos', barbeariaId, options],
-    queryFn: () => financeiroService.listarLancamentos(barbeariaId!, options),
-    enabled: !!barbeariaId,
-  });
+  const query = useLancamentos(barbeariaId, options);
 
   const queryResumo = useQuery({
     queryKey: ['resumo_financeiro', barbeariaId, options?.inicio, options?.fim],
@@ -87,11 +91,12 @@ export function useFinanceiro(
 export function useAtendimentosAReceber(
   barbeariaId: string | null | undefined,
   inicio?: string,
-  fim?: string
+  fim?: string,
+  fimExclusivo = false
 ) {
   const query = useQuery({
-    queryKey: ['atendimentos_a_receber', barbeariaId, inicio, fim],
-    queryFn: () => financeiroService.listarAtendimentosAReceber(barbeariaId!, inicio!, fim!),
+    queryKey: ['atendimentos_a_receber', barbeariaId, inicio, fim, fimExclusivo],
+    queryFn: () => financeiroService.listarAtendimentosAReceber(barbeariaId!, inicio!, fim!, fimExclusivo),
     enabled: !!barbeariaId && !!inicio && !!fim,
   });
 

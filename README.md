@@ -37,6 +37,15 @@ Na visão de gestão do **Financeiro**, o bloco de atendimentos a lançar confer
 
 Se a consulta falhar, o bloco exibe **Não foi possível conferir os atendimentos**. Clique em **Tentar de novo** para repetir só essa consulta no período selecionado.
 
+### Usar a Conferência diária
+
+Donos e gerentes podem abrir **Financeiro → Conferência diária** e escolher uma data. O botão **Hoje** volta ao dia atual no fuso cadastrado da barbearia.
+
+- **Entradas por forma de pagamento.** Os totais usam a data do lançamento e incluem as entradas com forma de pagamento **Não informada**.
+- **Atendimentos concluídos a lançar.** A lista usa a data agendada do atendimento. Se o atendimento já tem uma receita vinculada, ele sai das pendências mesmo quando o lançamento tem outra data.
+
+O recorte vai da meia-noite do dia selecionado até a meia-noite seguinte, que já pertence ao próximo dia. Para registrar ou editar um lançamento, use os controles da visão mensal.
+
 ## Desenvolvimento local
 
 Use Node.js 22.12 ou superior (Node.js 24 recomendado), npm e Docker em execução. Na raiz do repositório:
