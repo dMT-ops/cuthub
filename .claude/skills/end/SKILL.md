@@ -30,14 +30,13 @@ entrada vazia no log. Confirme ao Chefe que nada mudou e encerre.
 Nesta ordem, e **lendo a saída de cada um**:
 
 ```
-npx tsc --noEmit
+npx tsc -b
 npm test
 npx oxlint src
 npm run build
 ```
 
-O `tsc --noEmit` e o `tsc -b` do build **não olham a mesma coisa** — já houve
-erro que só o segundo pegou. Rode os dois.
+O `tsc -b` segue as referências do `tsconfig.json` da raiz e verifica os projetos da aplicação e das ferramentas.
 
 ### 3. Se o gate falhar
 
@@ -57,8 +56,9 @@ atual, não um histórico: mantenha curto e verdadeiro.
 ```markdown
 # CutHub — estado atual
 
-**Atualizado em:** AAAA-MM-DD
-**Branch:** <branch>  ·  **Último commit:** <hash> <assunto>
+- **Atualizado em:** AAAA-MM-DD
+- **Branch padrão:** <branch>
+- **Revisão de código de referência:** <hash verificado da branch padrão>
 
 ## Fase atual
 <uma frase>

@@ -50,12 +50,13 @@ git fetch origin "$(git branch --show-current)" 2>/dev/null && git log --oneline
 Push publica. Nunca empurre o que não compila:
 
 ```bash
-npx tsc --noEmit -p tsconfig.app.json
+npx tsc -b
+npm test
 npm run lint
 npm run build
 ```
 
-Baseline aceita: **0 erros** e **≤ 16 warnings** (linha de base da FASE-9).
+A última validação registrada na branch padrão teve zero erros e 13 avisos de lint.
 Se houver erro novo, **pare e reporte** — não empurre e não "conserte rápido"
 sem investigar.
 
@@ -114,14 +115,14 @@ git log -1 --format='%an <%ae>' FETCH_HEAD
 - O assunto de cada commit.
 - Confirmação de que **não** há trailer de atribuição de ferramenta.
 - O link: `https://github.com/dMT-ops/cuthub/tree/<branch>`
-- Se a branch de trabalho estiver à frente de `master`, **avise** que existe
+- Se a branch de trabalho estiver à frente de `feat/fase-implantacao`, **avise** que existe
   merge/PR pendente — mas não abra PR nem faça merge sem o Chefe pedir.
 
 ## O QUE NÃO FAZER
 
 - Não faça push sem o Chefe ter pedido — publicar é ação externa.
 - Não empurre com build quebrado.
-- Não faça merge em `master` nem abra PR por iniciativa própria.
+- Não faça merge em `feat/fase-implantacao` nem abra PR por iniciativa própria.
 - Não commite `.env`, `.env.local` ou segredo. Confira o `.gitignore` se
   aparecer arquivo suspeito em `git status`.
 - Não reescreva histórico já publicado. `--amend` só vale para commit local

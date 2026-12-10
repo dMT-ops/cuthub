@@ -3,7 +3,7 @@
 O desenvolvimento do CutHub, iniciado neste 4º semestre, foi conduzido em
 fases de trabalho numeradas, cada uma fechada com critério objetivo de
 qualidade (verificação de tipos, testes automatizados, lint e build de
-produção). O quadro abaixo apresenta o cronograma completo dessa etapa.
+produção). O quadro abaixo apresenta o cronograma das atividades registradas.
 
 | Período | Fase / Atividade | Entregável / Evidência |
 |---|---|---|
@@ -16,7 +16,7 @@ produção). O quadro abaixo apresenta o cronograma completo dessa etapa.
 | 16/09/2026 | **Fase 7** - configurações gerais | Dados da barbearia, kill switch de suspensão |
 | 17/09/2026 | **Fase 8** - ambiente reproduzível | Ambiente local via Docker/Supabase padronizado para toda a equipe |
 | 18/09/2026 | **Fase 9** - aprovação de escala e desligamento de profissional | Fluxo de aprovação implementado e validado |
-| 19/09/2026 (madrugada) | **Fase 10** - central de notificações in-app | 4 tipos de aviso + lembrete automático por e-mail |
+| 19/09/2026 (madrugada) | **Fase 10** - central de notificações in-app | Central no sino e lembretes automáticos no aplicativo |
 | 19/09/2026 | **Fase 10.4** - limpeza técnica; escopo da Fase 11 (PWA) definido | PWA confirmado como já existente; recurso de favoritos identificado |
 | 19/09/2026 | **Fase 12** - auditoria completa do projeto (7 módulos) | Relatório de auditoria; criação das rotinas de abertura/fechamento de sessão de trabalho |
 | 19/09/2026 (fechamento) | Correção integral da auditoria: 2 bugs críticos, 3 de prioridade média, 8 itens de dívida técnica | `npm audit` sem vulnerabilidades; 72 testes automatizados passando |
@@ -27,6 +27,8 @@ produção). O quadro abaixo apresenta o cronograma completo dessa etapa.
 | 22/09/2026 | **Fase 13.3/13.4** - redesign da porta de entrada e correção de contraste | Landing page redesenhada e validada em múltiplas resoluções |
 | 23/09/2026 | Ajustes de usabilidade na área do cliente | Reposicionamento do botão de agendar, aprovado pelo grupo |
 | 23/09/2026 | **Fase 14.1** - profissional passa a registrar lançamentos no caixa | Nova regra de negócio implementada com restrição por categoria |
+| 02–05/10/2026 | **Fase 14.2** — avisos e resumo da agenda | Vínculo entre avisos e agendamentos, resumo da agenda e monitoramento de tarefas agendadas |
+| 09/12/2026 | Remarcação no painel e ajuste de contraste em Promoções | Validação com gerente em UTC, disputa de vaga e contraste nos dois temas. [PR #2](https://github.com/dMT-ops/cuthub/pull/2) e [PR #3](https://github.com/dMT-ops/cuthub/pull/3) |
 
 ## Observações metodológicas
 

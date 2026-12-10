@@ -1,5 +1,7 @@
 # PROMPT DE EXECUÇÃO — FASE 0: MENU LATERAL RETRÁTIL
 
+> **Registro histórico.** As instruções e os resultados abaixo correspondem à época da fase. Consulte o [estado atual](../00-status/PROJECT_STATUS.md).
+
 ## CONTEXTO
 
 Projeto: **CutHub** — SaaS de agendamento e gestão para barbearias.

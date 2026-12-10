@@ -1,4 +1,6 @@
 # CutHub — Fase 4: Visão do Cliente
+
+> **Registro histórico.** A área do cliente está disponível em `/minha-conta`, com agendamentos, favoritos e promoções. Consulte o [estado atual](../00-status/PROJECT_STATUS.md).
 ## Documento vivo — em construção, não pronto para execução
 
 > Este documento é tratado separadamente do plano de Fases 1–3 (`plano-fases-fundacao-ate-visao-cliente.md`) por decisão explícita: não se trata de um conjunto de features pontuais, e sim de uma **nova visão do site como um todo** para o perfil cliente. Uma mudança desse porte merece definição arquitetural própria antes de virar especificação de execução.

@@ -1,5 +1,7 @@
 # PROMPT DE EXECUÇÃO — FASE −1A (REVISADA): FUNDAÇÃO DO BANCO
 
+> **Registro histórico.** As instruções e os resultados abaixo correspondem à época da fase. Consulte o [estado atual](../00-status/PROJECT_STATUS.md).
+
 > **Este documento substitui integralmente a versão anterior da Fase −1A.** A versão anterior foi escrita contra um banco incorreto e deve ser descartada.
 
 ## CONTEXTO

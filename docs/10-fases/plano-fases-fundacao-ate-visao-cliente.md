@@ -1,4 +1,6 @@
 # CutHub — Plano de Fases: Fundação de Acesso/Permissão → Visão do Cliente
+
+> **Registro histórico.** A área do cliente está disponível em `/minha-conta`, com agendamentos, favoritos e promoções. Consulte o [estado atual](../00-status/PROJECT_STATUS.md).
 ## Prompt de Trabalho para o Arquiteto (Claude Opus 4.6 / Antigravity)
 
 > Este documento assume que você já está operando sob o prompt de identidade "Opus 4.6 — Engenheiro de Software Sênior + Arquiteto" e sob o protocolo de colaboração com o Opus 5 via `docs/_pair-engineering/log.md`. Este é o **work order** da nova fase de implementação — use-o para gerar, uma fase de cada vez, as especificações completas que serão enviadas ao Opus 5.

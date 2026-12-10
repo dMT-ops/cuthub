@@ -1,5 +1,7 @@
 # PROMPT DE EXECUÇÃO — FASE −1B: CAMADA DE DADOS E RECONEXÃO DO FRONTEND
 
+> **Registro histórico.** As instruções e os resultados abaixo correspondem à época da fase. Consulte o [estado atual](../00-status/PROJECT_STATUS.md).
+
 ## PRÉ-REQUISITO
 
 Esta fase depende da conclusão e validação da **Fase −1A (Saneamento do Banco)**. Não inicie antes de confirmar que o banco está no estado esperado.
