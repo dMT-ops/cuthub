@@ -1,6 +1,6 @@
 # FASE 4 — AGENDA & DISPONIBILIDADE · RELATÓRIO DE CONCLUSÃO
 
-> **Registro histórico.** A Agenda oferece remarcação de agendamentos confirmados desde o [PR #2](https://github.com/dMT-ops/cuthub/pull/2). Consulte o [estado atual](../00-status/PROJECT_STATUS.md).
+> **Registro histórico.** A Agenda oferece remarcação de agendamentos confirmados desde o [PR #2](https://github.com/dMT-ops/cuthub/pull/2). Consulte o [guia do fuso nas visões diárias](../../README.md#consultar-o-dia-da-barbearia) e o [estado atual](../00-status/PROJECT_STATUS.md).
 
 > Status: **concluída e validada**
 > Ordem das fases: `−1A` banco → `−1B` camada de dados → `0` menu lateral → `1` Clientes → `2` Profissionais → `3` Serviços → **`4` Agenda**
