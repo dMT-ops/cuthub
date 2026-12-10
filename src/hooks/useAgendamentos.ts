@@ -14,7 +14,7 @@ type StatusAgendamento = Database['public']['Enums']['status_agendamento'];
  */
 const AGENDAMENTOS_VAZIOS: AgendamentoComDetalhes[] = [];
 
-export function useAgendamentos(barbeariaId: string | null, inicio?: string, fim?: string) {
+export function useAgendamentos(barbeariaId: string | null, inicio?: string, fim?: string, fimExclusivo = false) {
   const queryClient = useQueryClient();
 
   // Criar, cancelar ou mudar status altera a ocupação da agenda, então os horários
@@ -27,8 +27,8 @@ export function useAgendamentos(barbeariaId: string | null, inicio?: string, fim
   };
 
   const query = useQuery({
-    queryKey: ['agendamentos', barbeariaId, inicio, fim],
-    queryFn: () => agendamentosService.listarPorPeriodo(barbeariaId!, inicio!, fim!),
+    queryKey: ['agendamentos', barbeariaId, inicio, fim, fimExclusivo],
+    queryFn: () => agendamentosService.listarPorPeriodo(barbeariaId!, inicio!, fim!, fimExclusivo),
     enabled: !!barbeariaId && !!inicio && !!fim,
   });
 

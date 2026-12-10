@@ -73,6 +73,7 @@ export function AppointmentDetailsDrawer({
   if (!agendamento) return null;
 
   const { precoTotal, duracaoMinutos } = resumirAgendamento(agendamento);
+  const noFusoDaBarbearia = fusoHorario ? { in: tz(fusoHorario) } : {};
   const inicio = new Date(agendamento.data_hora);
   const fim = new Date(agendamento.data_hora_fim);
   const transicoes = PROXIMOS_STATUS[agendamento.status] ?? [];
@@ -91,7 +92,7 @@ export function AppointmentDetailsDrawer({
             </span>
           </div>
           <SheetDescription className="capitalize">
-            {format(inicio, "EEEE, dd 'de' MMMM 'às' HH:mm", { locale: ptBR })}
+            {format(inicio, "EEEE, dd 'de' MMMM 'às' HH:mm", { locale: ptBR, ...noFusoDaBarbearia })}
           </SheetDescription>
         </SheetHeader>
 
@@ -159,7 +160,7 @@ export function AppointmentDetailsDrawer({
             <div className="col-span-2">
               <h3 className="text-sm font-medium text-muted-foreground mb-1">Janela</h3>
               <p className="font-medium">
-                {format(inicio, 'HH:mm')} — {format(fim, 'HH:mm')}
+                {format(inicio, 'HH:mm', noFusoDaBarbearia)} — {format(fim, 'HH:mm', noFusoDaBarbearia)}
               </p>
             </div>
             {agendamento.observacoes && (

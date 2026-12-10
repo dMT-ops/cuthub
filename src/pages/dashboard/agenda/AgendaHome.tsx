@@ -20,7 +20,6 @@ import {
   addWeeks, subWeeks, 
   addMonths, subMonths, 
   addYears, subYears,
-  startOfDay, endOfDay,
   startOfWeek, endOfWeek,
   startOfMonth, endOfMonth,
   startOfYear, endOfYear
@@ -54,6 +53,7 @@ import { useProfissionais } from '@/hooks/useProfissionais';
 import { useAgendamentos } from '@/hooks/useAgendamentos';
 import { useBarbeariaAtual } from '@/hooks/useBarbeariaAtual';
 import { resumirAgendamento } from '@/lib/agendamento';
+import { diaDaBarbearia, periodoDoDiaDaBarbearia } from '@/lib/dia-da-barbearia';
 import { formatarMoeda } from '@/lib/utils';
 import type { Database } from '@/types/database.types';
 
@@ -69,10 +69,10 @@ export default function AgendaHome() {
   const agendamentoInicial = searchParams.get('agendamento');
 
   const [view, setView] = useState<ViewMode>('calendar');
-  const [currentDate, setCurrentDate] = useState(() => {
-    if (!dataInicial) return new Date();
+  const [dataSelecionada, setCurrentDate] = useState<Date | null>(() => {
+    if (!dataInicial) return null;
     const parsed = parseISO(dataInicial);
-    return isValid(parsed) ? parsed : new Date();
+    return isValid(parsed) ? parsed : null;
   });
   
   // Modais e Drawers
@@ -96,11 +96,19 @@ export default function AgendaHome() {
     [profissionais, perfil]
   );
   const profissionalDaFolga = ehProfissional ? (fichaDoUsuario?.id ?? null) : selectedProfissionalId;
-  const { barbearia, configuracao } = useBarbeariaAtual();
+  const { barbearia, configuracao, isLoading: carregandoBarbearia } = useBarbeariaAtual();
   const fusoHorario = barbearia?.fuso_horario;
+  const fusoDaAgenda = fusoHorario ?? 'America/Sao_Paulo';
+  const hoje = diaDaBarbearia(new Date(Date.now()), fusoDaAgenda);
+  const currentDate = useMemo(
+    () => dataSelecionada ?? (hoje ? parseISO(hoje) : new Date()),
+    [dataSelecionada, hoje]
+  );
+  const periodoDiario = view === 'calendar' || view === 'list' || view === 'kanban';
 
   // Calcular Range de Datas baseado na View
   const dateRange = useMemo(() => {
+    if (periodoDiario && carregandoBarbearia) return {};
     switch (view) {
       case 'yearly':
         return { start: startOfYear(currentDate).toISOString(), end: endOfYear(currentDate).toISOString() };
@@ -109,9 +117,10 @@ export default function AgendaHome() {
       case 'weekly':
         return { start: startOfWeek(currentDate, { weekStartsOn: 1 }).toISOString(), end: endOfWeek(currentDate, { weekStartsOn: 1 }).toISOString() };
       default: // calendar, kanban, list
-        return { start: startOfDay(currentDate).toISOString(), end: endOfDay(currentDate).toISOString() };
+        const periodo = periodoDoDiaDaBarbearia(format(currentDate, 'yyyy-MM-dd'), fusoDaAgenda);
+        return { start: periodo?.inicio, end: periodo?.fim };
     }
-  }, [view, currentDate]);
+  }, [view, currentDate, fusoDaAgenda, periodoDiario, carregandoBarbearia]);
 
   // Buscar Agendamentos Centralizado
   const {
@@ -129,7 +138,9 @@ export default function AgendaHome() {
     isCancelando,
     excluirAgendamento,
     isExcluindo,
-  } = useAgendamentos(barbeariaId, dateRange.start, dateRange.end);
+  } = useAgendamentos(barbeariaId, dateRange.start, dateRange.end, periodoDiario);
+
+  const carregandoAgenda = isLoading || (periodoDiario && carregandoBarbearia);
 
   const handlePrevDate = () => {
     switch (view) {
@@ -219,7 +230,7 @@ export default function AgendaHome() {
   return (
     <div className="h-[calc(100vh-5rem)] flex flex-col space-y-4">
       {/* 1. KPIs Visuais (Gráficos / Barras de Progresso) */}
-      <div className={isError || isLoading || isPaused ? 'hidden' : 'grid grid-cols-5 gap-4'}>
+      <div className={isError || carregandoAgenda || isPaused ? 'hidden' : 'grid grid-cols-5 gap-4'}>
         {/* Total */}
         <div className="bg-card border rounded-lg p-4 shadow-sm flex flex-col justify-between hover:shadow-md transition-all">
           <p className="text-sm font-medium text-muted-foreground">Total de Agendamentos</p>
@@ -292,7 +303,10 @@ export default function AgendaHome() {
             </Button>
             
             <button type="button" className="flex items-center px-4 font-medium text-sm w-48 justify-center cursor-pointer hover:text-primary-readable transition-colors"
-              onClick={() => setCurrentDate(new Date())}
+              onClick={() => {
+                const dia = diaDaBarbearia(new Date(Date.now()), fusoDaAgenda);
+                setCurrentDate(dia ? parseISO(dia) : new Date());
+              }}
               title="Voltar para Hoje"
             >
               <CalendarIcon size={16} className="mr-2 text-muted-foreground" />
@@ -482,7 +496,7 @@ export default function AgendaHome() {
                 {isFetching ? 'Carregando agenda…' : 'Tentar de novo'}
               </Button>
             </div>
-          ) : isLoading ? (
+          ) : carregandoAgenda ? (
             <div role="status" className="flex-1 flex flex-col items-center justify-center text-muted-foreground">
               <div aria-hidden="true" className="animate-spin rounded-full h-8 w-8 border-b-2 border-primary mb-2" />
               Carregando agenda…
@@ -498,7 +512,7 @@ export default function AgendaHome() {
             <>
               {view === 'calendar' && (
                 <CalendarView 
-                  currentDate={currentDate} 
+                  fusoHorario={fusoDaAgenda}
                   onAppointmentClick={(id) => setSelectedAppointmentId(id)}
                   agendamentos={filteredAgendamentos}
                   configuracao={configuracao}
@@ -533,13 +547,15 @@ export default function AgendaHome() {
                 />
               )}
               {view === 'kanban' && (
-                <KanbanView 
+                <KanbanView
+                  fusoHorario={fusoDaAgenda}
                   agendamentos={filteredAgendamentos} 
                   onStatusChange={handleUpdateStatus}
                 />
               )}
               {view === 'list' && (
-                <ListView 
+                <ListView
+                  fusoHorario={fusoDaAgenda}
                   agendamentos={filteredAgendamentos} 
                   onAppointmentClick={(id) => setSelectedAppointmentId(id)}
                 />
@@ -564,7 +580,8 @@ export default function AgendaHome() {
         fusoHorario={fusoHorario}
         onRemarcar={fusoHorario && (tipoDeUsuario === 'owner' || tipoDeUsuario === 'gerente') ? async (agendamento, inicio) => {
           await remarcar({ agendamento, inicio, fusoHorario });
-          setCurrentDate(new Date(inicio.getTime()));
+          const dia = diaDaBarbearia(inicio, fusoHorario);
+          if (dia) setCurrentDate(parseISO(dia));
           setSelectedAppointmentId(null);
           toast.success('Agendamento remarcado.');
         } : undefined}

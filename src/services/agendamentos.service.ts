@@ -56,8 +56,8 @@ export const agendamentosService = {
     if (!data) throw new Error('O agendamento mudou. Confira os dados atualizados.');
   },
 
-  async listarPorPeriodo(barbeariaId: string, inicio: string, fim: string): Promise<AgendamentoComDetalhes[]> {
-    const { data, error } = await supabase
+  async listarPorPeriodo(barbeariaId: string, inicio: string, fim: string, fimExclusivo = false): Promise<AgendamentoComDetalhes[]> {
+    const consulta = supabase
       .from('agendamento')
       .select(`
         id, data_hora, data_hora_fim, status, observacoes,
@@ -69,9 +69,11 @@ export const agendamentosService = {
         )
       `)
       .eq('barbearia_id', barbeariaId)
-      .gte('data_hora', inicio)
-      .lte('data_hora', fim)
-      .order('data_hora');
+      .gte('data_hora', inicio);
+
+    const { data, error } = await (
+      fimExclusivo ? consulta.lt('data_hora', fim) : consulta.lte('data_hora', fim)
+    ).order('data_hora');
 
     if (error) throw new Error(`Falha ao listar agendamentos: ${error.message}`);
     
