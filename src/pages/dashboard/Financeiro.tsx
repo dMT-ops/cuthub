@@ -143,7 +143,7 @@ export default function Financeiro() {
             <ChevronLeft size={16} />
           </Button>
           <button
-            className="px-4 text-sm font-medium capitalize w-44 hover:text-primary transition-colors"
+            className="px-4 text-sm font-medium capitalize w-44 hover:text-primary-readable transition-colors"
             onClick={() => setMesReferencia(new Date())}
             title="Voltar para o mês atual"
           >

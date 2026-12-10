@@ -231,7 +231,7 @@ export default function AgendaHome() {
         <div className="bg-card border rounded-lg p-4 shadow-sm flex flex-col justify-between hover:shadow-md transition-all">
           <div className="flex justify-between items-center mb-1">
             <p className="text-sm font-medium text-muted-foreground">Confirmados</p>
-            <span className="text-blue-500 font-medium text-xs bg-blue-500/10 px-2 py-0.5 rounded-full">
+            <span className="text-foreground font-medium text-xs bg-blue-500/10 px-2 py-0.5 rounded-full">
               {percentual(kpis.confirmados)}%
             </span>
           </div>
@@ -245,7 +245,7 @@ export default function AgendaHome() {
         <div className="bg-card border rounded-lg p-4 shadow-sm flex flex-col justify-between hover:shadow-md transition-all">
           <div className="flex justify-between items-center mb-1">
             <p className="text-sm font-medium text-muted-foreground">Pendentes</p>
-            <span className="text-primary font-medium text-xs bg-primary/10 px-2 py-0.5 rounded-full">
+            <span className="text-foreground font-medium text-xs bg-primary/10 px-2 py-0.5 rounded-full">
               {percentual(kpis.pendentes)}%
             </span>
           </div>
@@ -259,7 +259,7 @@ export default function AgendaHome() {
         <div className="bg-card border rounded-lg p-4 shadow-sm flex flex-col justify-between hover:shadow-md transition-all">
           <div className="flex justify-between items-center mb-1">
             <p className="text-sm font-medium text-muted-foreground">Concluídos</p>
-            <span className="text-green-500 font-medium text-xs bg-green-500/10 px-2 py-0.5 rounded-full">
+            <span className="text-foreground font-medium text-xs bg-green-500/10 px-2 py-0.5 rounded-full">
               {percentual(kpis.concluidos)}%
             </span>
           </div>
@@ -284,11 +284,12 @@ export default function AgendaHome() {
           <div className="flex items-center rounded-md border bg-background">
             <Button variant="ghost" size="icon" className="h-9 w-9 rounded-r-none"
               onClick={handlePrevDate}
+              aria-label="Período anterior"
             >
               <ChevronLeft size={16} />
             </Button>
             
-            <div className="flex items-center px-4 font-medium text-sm w-48 justify-center cursor-pointer hover:text-primary transition-colors"
+            <button type="button" className="flex items-center px-4 font-medium text-sm w-48 justify-center cursor-pointer hover:text-primary-readable transition-colors"
               onClick={() => setCurrentDate(new Date())}
               title="Voltar para Hoje"
             >
@@ -299,10 +300,11 @@ export default function AgendaHome() {
                 {view === 'weekly' && format(currentDate, "'Semana de' dd MMM", { locale: ptBR })}
                 {(view === 'calendar' || view === 'kanban' || view === 'list') && format(currentDate, "dd 'de' MMM", { locale: ptBR })}
               </span>
-            </div>
+            </button>
 
             <Button variant="ghost" size="icon" className="h-9 w-9 rounded-l-none"
               onClick={handleNextDate}
+              aria-label="Próximo período"
             >
               <ChevronRight size={16} />
             </Button>
