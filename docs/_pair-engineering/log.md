@@ -2206,3 +2206,25 @@ persistiu. Ao restabelecer a resposta do banco, a nova tentativa mostrou
 a lista vazia ou o atendimento fictício a lançar, conforme os dados.
 Os registros temporários foram removidos. Passaram 135 testes e o build.
 O lint registrou 13 avisos e zero erros.
+
+## Recuperação de reserva pública sem resposta
+
+A migração 00034 registra o identificador da tentativa junto com a reserva,
+na mesma transação. O registro fica em um esquema privado, restrito ao
+titular. Envios simultâneos com o mesmo identificador por conta devolvem a
+reserva original. A API anterior permanece disponível para clientes antigos.
+
+Se a confirmação ficar sem resposta, a tela segura a seleção e oferece
+**Verificar e tentar de novo**. Primeiro consulta a tentativa. Se ela já
+gerou uma reserva, abre Meus agendamentos. Se a consulta disser que ainda
+não existe uma reserva, reenvia a mesma tentativa. Se a própria consulta
+falhar, mantém a seleção e permite verificar novamente. A tentativa da
+interface fica em memória enquanto a tela está aberta.
+
+No Chromium com emulação de iPhone e Supabase local, simulei uma resposta
+perdida após gravar e um envio interrompido antes de chegar. Também interrompi
+uma consulta de recuperação, conferi o isolamento entre contas e confirmei
+que dois envios simultâneos retornam o mesmo ID com uma única gravação.
+Os cenários de retomada após o login também passaram. Removi os registros
+temporários. Passaram 135 testes da aplicação, sete verificações SQL e o
+build. O lint registrou 13 avisos e zero erros.

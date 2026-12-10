@@ -234,6 +234,19 @@ isOneToOne: true
       referencedColumns: ["id"]
     }
                   ]
+                },"cron_alarme_estado": {
+                  Row: {
+                    "id": boolean,"ultimo_runid": number,"verificado_em": string
+                  }
+                  Insert: {
+                    "id"?: boolean,"ultimo_runid"?: number,"verificado_em"?: string
+                  }
+                  Update: {
+                    "id"?: boolean,"ultimo_runid"?: number,"verificado_em"?: string
+                  }
+                  Relationships: [
+
+                  ]
                 },"despesa_recorrente": {
                   Row: {
                     "atualizado_em": string | null,"barbearia_id": string,"categoria": Database["public"]['Enums']["categoria_lancamento"],"criado_em": string | null,"descricao": string,"dia_vencimento": number,"id": string,"status": Database["public"]['Enums']["status_registro"],"valor": number
@@ -776,6 +789,9 @@ isOneToOne: false
 "admin_definir_status_usuario":
 { Args: { "p_motivo"?: string,"p_status": string,"p_usuario_id": string }; Returns: undefined
                            },
+"agendar_com_tentativa":
+{ Args: { "p_barbearia_id": string,"p_data_hora": string,"p_observacoes"?: string,"p_profissional_id": string,"p_servico_ids": (string)[],"p_tentativa_id": string }; Returns: string
+                           },
 "agendar_como_cliente":
 { Args: { "p_barbearia_id": string,"p_data_hora": string,"p_observacoes"?: string,"p_profissional_id": string,"p_servico_ids": (string)[] }; Returns: string
                            },
@@ -801,6 +817,9 @@ isOneToOne: false
 "checar_gestao_de_acesso":
 { Args: { "p_barbearia_id": string }; Returns: undefined
                            },
+"consultar_tentativa_de_reserva":
+{ Args: { "p_tentativa_id": string }; Returns: string
+                           },
 "conta_suspensa":
 { Args: Record<PropertyKey, never>; Returns: boolean
                            },
@@ -816,7 +835,7 @@ isOneToOne: false
             }[]
                            },
 "enviar_resumo_da_agenda_de_amanha":
-{ Args: Record<PropertyKey, never>; Returns: number
+{ Args: { "p_agora"?: string }; Returns: number
                            },
 "formatar_dinheiro":
 { Args: { "p_valor": number }; Returns: string
@@ -856,6 +875,9 @@ isOneToOne: false
                            },
 "slugificar":
 { Args: { "p_texto": string }; Returns: string
+                           },
+"verificar_falhas_do_cron":
+{ Args: Record<PropertyKey, never>; Returns: number
                            }
           }
           Enums: {

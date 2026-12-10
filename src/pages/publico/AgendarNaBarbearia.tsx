@@ -12,7 +12,9 @@ import { Skeleton } from '@/components/ui/skeleton';
 import { useAuth } from '@/lib/auth/AuthContext';
 import { usePerfilPublico } from '@/hooks/useCatalogo';
 import { useMeusAgendamentos } from '@/hooks/useMeusAgendamentos';
-import { agendamentoPublicoService, HorarioPublicoIndisponivel } from '@/services/agendamentoPublico.service';
+import {
+  agendamentoPublicoService, HorarioPublicoIndisponivel, ResultadoDeReservaIncerto,
+} from '@/services/agendamentoPublico.service';
 import { gerarHorariosDisponiveis } from '@/lib/disponibilidade';
 import { lerRetomadaDeReserva } from '@/lib/agendamento-retomada';
 
@@ -50,6 +52,8 @@ function FormularioDeReserva({ slug }: { slug: string | undefined }) {
   const [observacoes, setObservacoes] = useState('');
   const [passo, setPasso] = useState<Passo>(retomada ? 'horario' : 'servicos');
   const [enviando, setEnviando] = useState(false);
+  const [tentativaIncerta, setTentativaIncerta] = useState<{ id: string; usuarioId: string } | null>(null);
+  const [falhaNaVerificacao, setFalhaNaVerificacao] = useState(false);
 
   useEffect(() => {
     if (retomada && state) void navigate(pathname + search, { replace: true, preventScrollReset: true });
@@ -140,30 +144,46 @@ function FormularioDeReserva({ slug }: { slug: string | undefined }) {
   };
 
   const confirmar = async () => {
-    if (!perfil?.barbearia.id || !profissionalEfetivo || !horario) return;
+    if (enviando || !user || !perfil?.barbearia.id || !profissionalEfetivo || !horario) return;
+    const tentativa = tentativaIncerta ?? { id: crypto.randomUUID(), usuarioId: user.id };
+    if (tentativa.usuarioId !== user.id) return;
     setEnviando(true);
+    setFalhaNaVerificacao(false);
     try {
-      await agendamentoPublicoService.agendar({
-        barbeariaId: perfil.barbearia.id,
-        profissionalId: profissionalEfetivo,
-        servicoIds,
-        dataHora: horario,
-        observacoes: observacoes.trim() || null,
-      });
+      const reservaExistente = tentativaIncerta
+        ? await agendamentoPublicoService.consultarTentativa(tentativa.id)
+        : null;
+      if (!reservaExistente) {
+        await agendamentoPublicoService.agendar({
+          barbeariaId: perfil.barbearia.id,
+          profissionalId: profissionalEfetivo,
+          servicoIds,
+          dataHora: horario,
+          observacoes: observacoes.trim() || null,
+        }, tentativa.id);
+      }
       // Sem isso, a lista de Meus agendamentos abre com o cache anterior e o
       // agendamento recém-criado só aparece depois de recarregar a página.
       await queryClient.invalidateQueries({ queryKey: ['meus_agendamentos'] });
       void queryClient.invalidateQueries({ queryKey: ['ocupacao_publica'] });
-      toast.success('Solicitação enviada. Acompanhe em Meus agendamentos.');
+      toast.success(reservaExistente
+        ? 'Sua reserva já foi registrada. Acompanhe em Meus agendamentos.'
+        : 'Solicitação enviada. Acompanhe em Meus agendamentos.');
       navigate('/minha-conta/agendamentos');
-    } catch (err: any) {
+    } catch (err) {
+      if (err instanceof ResultadoDeReservaIncerto) {
+        setTentativaIncerta(tentativa);
+        setFalhaNaVerificacao(!!tentativaIncerta);
+        return;
+      }
+      setTentativaIncerta(null);
       if (err instanceof HorarioPublicoIndisponivel) {
         setHorario(null);
         setPasso('horario');
         setAviso(err.message);
         void ocupacao.refetch();
       } else {
-        toast.error(err.message || 'Não foi possível confirmar o agendamento');
+        toast.error(err instanceof Error ? err.message : 'Não foi possível confirmar o agendamento');
       }
     } finally {
       setEnviando(false);
@@ -209,6 +229,7 @@ function FormularioDeReserva({ slug }: { slug: string | undefined }) {
       </header>
 
       <main className="mx-auto max-w-2xl space-y-6 px-4 py-6">
+        <fieldset className="min-w-0 space-y-6" disabled={enviando || !!tentativaIncerta}>
         {aviso && <p role="status" className="sr-only">{aviso}</p>}
         {/* ---------------- Passo 1: serviços ---------------- */}
         <section>
@@ -484,6 +505,24 @@ function FormularioDeReserva({ slug }: { slug: string | undefined }) {
           <p className="text-center text-sm text-muted-foreground">
             Escolha ao menos um serviço para continuar.
           </p>
+        )}
+        </fieldset>
+        {tentativaIncerta && (
+          <section className="rounded-xl border bg-card p-5">
+            <h2 className="font-medium">Confira se a reserva foi registrada</h2>
+            <p role="status" className="mt-2 text-sm text-muted-foreground">
+              {user?.id !== tentativaIncerta.usuarioId
+                ? 'Entre com a mesma conta para acompanhar a reserva em Meus agendamentos.'
+                : falhaNaVerificacao
+                  ? 'Ainda não foi possível verificar a reserva. Tente de novo quando a conexão voltar.'
+                  : 'A resposta não chegou. Vamos verificar a reserva antes de reenviar.'}
+            </p>
+            {user?.id === tentativaIncerta.usuarioId && (
+              <Button className="mt-4 w-full" disabled={enviando} onClick={() => void confirmar()}>
+                {enviando ? 'Verificando…' : 'Verificar e tentar de novo'}
+              </Button>
+            )}
+          </section>
         )}
       </main>
     </div>
