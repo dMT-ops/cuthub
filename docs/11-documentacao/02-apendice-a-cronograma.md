@@ -29,6 +29,7 @@ produção). O quadro abaixo apresenta o cronograma das atividades registradas.
 | 23/09/2026 | **Fase 14.1** - profissional passa a registrar lançamentos no caixa | Nova regra de negócio implementada com restrição por categoria |
 | 02–05/10/2026 | **Fase 14.2** — avisos e resumo da agenda | Vínculo entre avisos e agendamentos, resumo da agenda e monitoramento de tarefas agendadas |
 | 09/12/2026 | Remarcação no painel e ajuste de contraste em Promoções | Validação com gerente em UTC, disputa de vaga e contraste nos dois temas. [PR #2](https://github.com/dMT-ops/cuthub/pull/2) e [PR #3](https://github.com/dMT-ops/cuthub/pull/3) |
+| Dezembro/2026 | Continuidade da reserva pública e conferência financeira | Retomada após login, recuperação sem duplicar, revisão de oferta e conferência diária no fuso da barbearia. [Entregas e validações](../00-status/PROJECT_STATUS.md#entregas-recentes) |
 
 ## Observações metodológicas
 

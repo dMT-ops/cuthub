@@ -101,7 +101,7 @@ npm run build
 
 O build executa `tsc -b` antes de gerar o bundle. Para conferir alterações de interface, abra o fluxo no navegador com o Supabase local.
 
-Com o Supabase local iniciado e os dados de demonstração carregados, execute as suítes SQL dos avisos de remarcação e da recuperação de reservas. As suítes desfazem os dados de teste ao terminar.
+Com o Supabase local iniciado e os dados de demonstração carregados, execute as suítes SQL dos avisos de remarcação, da recuperação de reservas e da revisão de preço e duração. As suítes desfazem os dados de teste ao terminar.
 
 ```bash
 npx supabase test db supabase/tests/aviso_unico_de_remarcacao.sql

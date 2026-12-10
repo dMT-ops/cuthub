@@ -62,7 +62,7 @@ Entre os marcos dessa primeira etapa de desenvolvimento, destacam-se:
   usabilidade e critérios de contraste de cor mensurados objetivamente, e
   detalhado no Apêndice G.
 
-Em dezembro de 2026, o painel ganhou remarcação de agendamentos confirmados no fuso da barbearia. A tela de Promoções também recebeu uma correção de contraste, validada nos temas claro e escuro. O [estado atual do projeto](../00-status/PROJECT_STATUS.md) reúne a situação dessas entregas.
+Em dezembro de 2026, o painel ganhou remarcação de agendamentos confirmados no fuso da barbearia. A tela de Promoções também recebeu uma correção de contraste, validada nos temas claro e escuro. A reserva pública ganhou retomada após login, recuperação de confirmação sem resposta e novo aceite quando preço ou duração mudam. O Financeiro passou a distinguir erro de consulta de ausência de pendências e ganhou conferência diária no fuso da barbearia. O [estado atual do projeto](../00-status/PROJECT_STATUS.md) reúne o histórico e a situação dessas entregas.
 
 ## Histórico de atividades nos semestres anteriores
 

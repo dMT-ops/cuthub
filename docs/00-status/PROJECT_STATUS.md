@@ -2,9 +2,15 @@
 
 - **Revisão documental:** 2026-12-09
 - **Branch padrão:** `feat/fase-implantacao`
-- **Revisão de código de referência:** [`f8ba085`](https://github.com/dMT-ops/cuthub/commit/f8ba08555de3c4bac391077cd8c45cb2c0f169a7)
+- **Revisão de código de referência:** [`15ff3f1`](https://github.com/dMT-ops/cuthub/commit/15ff3f142273cd62fede231c26dee5dbe016a8ac)
 
 ## Entregas recentes
+
+- **Revisão da reserva pública.** Preço ou duração alterados pedem novo aceite. Quando o horário deixa de comportar o atendimento, a tela volta à grade com os serviços selecionados. [PR #10](https://github.com/dMT-ops/cuthub/pull/10)
+- **Conferência diária.** A gestão confere entradas por forma de pagamento e atendimentos a lançar no fuso da barbearia. A data do lançamento e a do atendimento determinam suas respectivas listas. [PR #9](https://github.com/dMT-ops/cuthub/pull/9)
+- **Recuperação de reserva.** Se a confirmação ficar sem resposta, o CutHub consulta a tentativa antes de reenviá-la com a mesma chave. [PR #8](https://github.com/dMT-ops/cuthub/pull/8)
+- **Recuperação do Financeiro.** O erro na consulta de pendências oferece **Tentar de novo**. A mensagem de que todos estão lançados depende de uma consulta bem-sucedida. [PR #7](https://github.com/dMT-ops/cuthub/pull/7)
+- **Retomada após login.** A reserva mantém as escolhas na mesma aba e confere a vaga novamente antes da confirmação. [PR #6](https://github.com/dMT-ops/cuthub/pull/6)
 
 - **Remarcação no painel.** Donos e gerentes podem escolher um novo horário disponível para um agendamento confirmado. O cálculo usa o fuso cadastrado na barbearia. Em caso de disputa por uma vaga, o painel avisa e preserva o horário anterior. [PR #2](https://github.com/dMT-ops/cuthub/pull/2)
 - **Avisos de remarcação.** Quando cliente e profissional têm contas distintas, cada um recebe o novo horário no sino. Quem remarca fica sem aviso desse atendimento, inclusive se tiver recebido a remarcação anterior. Se uma única conta ocupa os dois papéis no mesmo atendimento e outra pessoa remarca, ela recebe um único aviso que abre **Meus agendamentos**. Essa regra foi validada no preview com a migração `00033`.
@@ -19,10 +25,14 @@ após o novo aceite. Quando deixou de caber, a tela voltou à grade mantendo os
 serviços selecionados. Passaram 141 testes da aplicação, seis verificações
 SQL dessa revisão e o build.
 
-## Situação da revisão de preço e duração
+## Ponto de pausa e publicação
 
-A migração `00035` foi aplicada no Supabase local. A situação das migrações
-`00033` a `00035` em produção permanece sem verificação.
+O ambiente de desenvolvimento local está na migração `00035`. A situação
+das migrações `00033` a `00035` em produção permanece sem verificação. Ao retomar
+a publicação, confira o histórico do banco de destino e aplique as migrações
+pendentes em ordem. O frontend da reserva pública depende das funções
+introduzidas em `00034` e `00035`. Consulte a [validação local](../../README.md#validação)
+para repetir os testes antes de publicar.
 
 ## Validações anteriores
 
