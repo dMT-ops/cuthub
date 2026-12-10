@@ -15,7 +15,7 @@ A ficha `cliente` pertence à barbearia e pode ser vinculada a uma conta por `us
 
 ### Remarcar um atendimento
 
-Na **Agenda**, abra um agendamento confirmado, clique em **Remarcar** e escolha a nova data e o horário disponível no fuso da barbearia. Donos e gerentes podem fazer essa alteração. O atendimento mantém o profissional, a duração e o status. Se outra reserva ocupar o horário, o painel avisa e preserva o agendamento anterior. O sino apresenta o aviso mais recente de remarcação daquele atendimento.
+Na **Agenda**, abra um agendamento confirmado, clique em **Remarcar** e escolha a nova data e o horário disponível no fuso da barbearia. Donos e gerentes podem fazer essa alteração. O atendimento mantém o profissional, a duração e o status. Se outra reserva ocupar o horário, o painel avisa e preserva o agendamento anterior. O sino apresenta o aviso mais recente de remarcação daquele atendimento. Se cliente e profissional usam a mesma conta, chega um único aviso que abre **Meus agendamentos**. Quem fez a alteração não recebe esse aviso.
 
 ## Desenvolvimento local
 
@@ -63,6 +63,12 @@ npm run build
 ```
 
 O build executa `tsc -b` antes de gerar o bundle. Para conferir alterações de interface, abra o fluxo no navegador com o Supabase local.
+
+Com o Supabase local iniciado e os dados de demonstração carregados, execute os quatro testes SQL dos avisos de remarcação. A suíte usa uma transação e desfaz os dados criados ao terminar.
+
+```bash
+npx supabase test db supabase/tests/aviso_unico_de_remarcacao.sql
+```
 
 ## Estrutura
 

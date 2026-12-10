@@ -2112,3 +2112,66 @@ No Chromium em UTC, um gerente escolheu 11h para uma barbearia em
 Uma reserva concorrente, feita antes ou depois da revalidação, preservou
 o horário original e os avisos. Os registros e a conta temporária foram
 removidos. Passaram 125 testes e o build. O lint registrou 13 avisos.
+
+## Contraste e navegação por teclado na Agenda e no Financeiro
+
+Medição local em Chromium com a conta de demonstração do dono da barbearia.
+Os valores são razões de contraste entre o texto renderizado e o fundo.
+Nos controles de data, a medição foi feita com o ponteiro sobre o texto.
+
+| Texto | Claro antes | Claro depois | Escuro antes | Escuro depois |
+| --- | ---: | ---: | ---: | ---: |
+| Agenda · Confirmados (%) | 3,28 | 14,34 | 4,24 | 14,63 |
+| Agenda · Pendentes (%) | 1,84 | 15,09 | 7,43 | 13,68 |
+| Agenda · Concluídos (%) | 1,98 | 14,68 | 6,84 | 13,93 |
+| Agenda · Voltar para Hoje | 1,89 | 4,70 | 9,58 | 9,58 |
+| Financeiro · Voltar para o mês atual | 1,89 | 4,70 | 9,58 | 9,58 |
+
+Os percentuais usam a cor de texto do tema sobre o fundo de cada status.
+Os seletores de data usam o dourado de leitura ao passar o ponteiro.
+Na Agenda, as setas ganharam nomes acessíveis e a data passou a ser um botão.
+Nos dois temas, Tab percorreu os três controles, e Enter e Espaço retornaram
+ao dia atual a partir dos dias anterior e seguinte.
+
+TypeScript e build passaram, assim como os 125 testes em 17 arquivos.
+O lint registrou 13 avisos e zero erros.
+
+## Remarcações seguidas vistas por cada destinatário
+
+No Supabase local, um gerente remarcou o mesmo atendimento confirmado para
+11h e depois para 12h. No Chromium, o sino do cliente e o do profissional
+mostraram um aviso das 12h cada. O de 11h saiu dos dois, inclusive após o
+cliente marcá-lo como lido. O aviso novo apareceu como não lido. A consulta
+autenticada do gerente retornou zero avisos de remarcação desse atendimento.
+
+Em outro atendimento, o dono remarcou e o gerente que atuava como
+profissional recebeu o aviso. Quando o próprio gerente remarcou em seguida,
+o aviso anterior saiu de sua caixa e só o cliente recebeu o horário novo.
+
+Um terceiro atendimento reproduziu o caso de uma conta vinculada tanto ao
+cliente quanto ao profissional. Depois de duas trocas feitas por outra pessoa,
+a caixa dessa conta continha dois avisos das 12h. Um abria a Agenda do painel
+e o outro, Meus agendamentos. A escolha do destino em caso de aviso único
+segue pendente. Os testes removeram os agendamentos, avisos, profissionais
+temporários e a conta de gerente. A consulta final de resíduos retornou zero.
+
+## Regra aprovada para a conta que é cliente e profissional
+
+A migração `00033` prioriza a reserva pessoal quando os dois papéis pertencem
+ao mesmo usuário. Os pares antigos são consolidados por usuário e agendamento,
+preservando o ID e o estado de leitura do aviso pessoal. O sino fecha ao abrir
+um aviso com destino, inclusive ao navegar entre páginas da área do cliente.
+
+No Supabase local, o teste de migração preservou o aviso pessoal já lido e os
+avisos de contas distintas. No Chromium, após remarcar para 13h e depois 14h,
+a conta com os dois papéis viu um único aviso. O clique abriu **Meus
+agendamentos** com a reserva das 14h visível. O cenário com contas distintas e
+a exclusão do autor da remarcação também passaram. A limpeza deixou zero
+registros de teste. Passaram as duas asserções de regressão em SQL, os 125
+testes da aplicação e o build com TypeScript. O lint registrou 13 avisos.
+
+A suíte SQL passou a cobrir também os destinos de cliente e profissional
+com contas distintas e a remoção do aviso anterior de quem remarca.
+No fechamento, passaram as quatro asserções SQL, os 125 testes da aplicação
+e o build. No Chromium, o aviso abriu a reserva atualizada e as medições de
+contraste e navegação por teclado passaram nos dois temas.

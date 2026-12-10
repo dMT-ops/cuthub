@@ -2,16 +2,18 @@
 
 - **Revisão documental:** 2026-12-09
 - **Branch padrão:** `feat/fase-implantacao`
-- **Revisão de código de referência:** [`1c2b0b4`](https://github.com/dMT-ops/cuthub/commit/1c2b0b4)
+- **Revisão de código de referência:** [`f8ba085`](https://github.com/dMT-ops/cuthub/commit/f8ba08555de3c4bac391077cd8c45cb2c0f169a7)
 
 ## Entregas recentes
 
 - **Remarcação no painel.** Donos e gerentes podem escolher um novo horário disponível para um agendamento confirmado. O cálculo usa o fuso cadastrado na barbearia. Em caso de disputa por uma vaga, o painel avisa e preserva o horário anterior. [PR #2](https://github.com/dMT-ops/cuthub/pull/2)
-- **Avisos de remarcação.** O aviso mais recente substitui o anterior. A implementação considera os destinatários vinculados ao atendimento e exclui quem realizou a alteração. A regra de produto sobre o número de avisos por destinatário ainda aguarda confirmação.
+- **Avisos de remarcação.** Quando cliente e profissional têm contas distintas, cada um recebe o novo horário no sino. Quem remarca fica sem aviso desse atendimento, inclusive se tiver recebido a remarcação anterior. Se uma única conta ocupa os dois papéis no mesmo atendimento e outra pessoa remarca, ela recebe um único aviso que abre **Meus agendamentos**. Essa regra foi validada no preview com a migração `00033`.
 - **Contraste em Promoções.** O percentual foi medido em 14,46:1 no tema claro e 15,12:1 no escuro, acima da meta de 4,5:1 nos dois temas. [PR #3](https://github.com/dMT-ops/cuthub/pull/3)
-- **Fase 14.** O caixa do profissional e os avisos no sino foram entregues. O banco local conta com 32 migrações, incluindo lembretes, resumo de agenda e monitoramento de tarefas agendadas.
+- **Fase 14.** O caixa do profissional e os avisos no sino foram entregues. O banco local conta com 33 migrações, incluindo lembretes, resumo de agenda e monitoramento de tarefas agendadas.
 
 ## Evidência de validação
+
+Em `f8ba085`, passaram 125 testes da aplicação, quatro verificações SQL e o build. O lint registrou 13 avisos e zero erros. No Chromium, o aviso único abriu a reserva atualizada. Os três percentuais da Agenda e os controles de data da Agenda e do Financeiro atingiram pelo menos 4,70:1 nos dois temas. A navegação por teclado na Agenda também passou.
 
 Na revisão local da branch padrão em `1c2b0b4`, passaram 125 testes em 17
 arquivos e o build. O lint registrou 13 avisos e zero erros. No Chromium em
@@ -22,8 +24,7 @@ nesse mesmo checkout. A verificação em produção está pendente.
 
 ## Pendências de produto e interface
 
-- Ampliar a revisão de contraste além do selo de Promoções. As medições antigas de ocorrências de `text-primary` pertencem ao histórico e precisam ser refeitas antes de orientar a próxima rodada.
-- Confirmar a regra de substituição dos avisos de remarcação por destinatário.
+- Continuar a revisão de contraste nas demais telas. Já foram medidos nos dois temas o selo de Promoções, os três percentuais da Agenda e os controles de data da Agenda e do Financeiro.
 - Definir quando uma barbearia recém-criada pode aparecer no catálogo com perfil vazio.
 - Decidir o comportamento da transição da capa entre o catálogo e o perfil, considerando a espera pelos dados e a tela de carregamento.
 - Decidir o escopo do redesign e das animações do painel e do console administrativo.

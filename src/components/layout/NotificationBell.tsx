@@ -1,3 +1,4 @@
+import { useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { formatDistanceToNow } from 'date-fns';
 import { ptBR } from 'date-fns/locale';
@@ -21,6 +22,7 @@ import type { Notificacao } from '@/services/notificacoes.service';
  */
 export function NotificationBell() {
   const navigate = useNavigate();
+  const [aberto, setAberto] = useState(false);
   const { notificacoes, naoLidas, isLoading, marcarComoLida, marcarTodasComoLidas, isMarcandoTodas } =
     useNotificacoes();
 
@@ -29,11 +31,14 @@ export function NotificationBell() {
     // pessoa não fica olhando o item travado. Uma falha aqui só mantém a
     // bolinha, que o próximo ciclo corrige.
     if (!n.lida) void marcarComoLida(n.id).catch(() => undefined);
-    if (n.link_acao) navigate(n.link_acao);
+    if (n.link_acao) {
+      setAberto(false);
+      navigate(n.link_acao);
+    }
   };
 
   return (
-    <DropdownMenu>
+    <DropdownMenu open={aberto} onOpenChange={setAberto}>
       <DropdownMenuTrigger asChild>
         <Button
           variant="ghost"
