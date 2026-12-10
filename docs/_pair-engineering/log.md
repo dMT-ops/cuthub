@@ -2175,3 +2175,20 @@ com contas distintas e a remoção do aviso anterior de quem remarca.
 No fechamento, passaram as quatro asserções SQL, os 125 testes da aplicação
 e o build. No Chromium, o aviso abriu a reserva atualizada e as medições de
 contraste e navegação por teclado passaram nos dois temas.
+
+## Retomada da reserva pública após o login
+
+O login volta à barbearia na mesma aba com os serviços, profissional e dia
+selecionados. O estado de navegação expira em 30 minutos e guarda só as escolhas
+estruturadas. A tela confere a disponibilidade em uma consulta nova. Caso a
+vaga tenha sido ocupada, mantém as escolhas do atendimento e pede outro
+horário. Se a vaga for tomada no envio, o conflito do banco volta à mesma
+grade. A confirmação da interface indica que a solicitação foi enviada.
+
+O Chromium com emulação de iPhone 13 (390 px, toque e fuso de São Paulo)
+e o Supabase local confirmaram três caminhos: vaga livre após recarregar
+o login, vaga ocupada durante o login e vaga ocupada no envio. Em cada
+caminho, a reserva final apareceu em Meus agendamentos e houve uma única
+gravação no horário escolhido ao concluir. Os agendamentos e avisos
+temporários foram removidos. O build com TypeScript e os 135 testes passaram.
+O lint registrou 13 avisos.
