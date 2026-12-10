@@ -2,7 +2,7 @@
 
 - **Revisão documental:** 2026-12-09
 - **Branch padrão:** `feat/fase-implantacao`
-- **Revisão de código de referência:** [`1c2b0b4`](https://github.com/dMT-ops/cuthub/commit/1c2b0b4)
+- **Revisão de código de referência:** [`f8ba085`](https://github.com/dMT-ops/cuthub/commit/f8ba08555de3c4bac391077cd8c45cb2c0f169a7)
 
 ## Entregas recentes
 
@@ -12,6 +12,8 @@
 - **Fase 14.** O caixa do profissional e os avisos no sino foram entregues. O banco local conta com 33 migrações, incluindo lembretes, resumo de agenda e monitoramento de tarefas agendadas.
 
 ## Evidência de validação
+
+Em `f8ba085`, passaram 125 testes da aplicação, quatro verificações SQL e o build. O lint registrou 13 avisos e zero erros. No Chromium, o aviso único abriu a reserva atualizada. Os três percentuais da Agenda e os controles de data da Agenda e do Financeiro atingiram pelo menos 4,70:1 nos dois temas. A navegação por teclado na Agenda também passou.
 
 Na revisão local da branch padrão em `1c2b0b4`, passaram 125 testes em 17
 arquivos e o build. O lint registrou 13 avisos e zero erros. No Chromium em
