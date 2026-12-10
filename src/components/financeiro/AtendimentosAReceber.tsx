@@ -12,7 +12,10 @@ import type { AtendimentoAReceber } from '@/services/financeiro.service';
 
 interface AtendimentosAReceberProps {
   atendimentos: AtendimentoAReceber[];
-  isLoading: boolean;
+  isPending: boolean;
+  isFetching: boolean;
+  isError: boolean;
+  onRetry: () => void;
   periodo: { inicio: string; fim: string };
 }
 
@@ -22,7 +25,9 @@ interface AtendimentosAReceberProps {
  * Não há geração automática de receita: o registro é sempre uma ação explícita do
  * gestor. Esta lista existe para que nenhum atendimento concluído seja esquecido.
  */
-export function AtendimentosAReceber({ atendimentos, isLoading, periodo }: AtendimentosAReceberProps) {
+export function AtendimentosAReceber({
+  atendimentos, isPending, isFetching, isError, onRetry, periodo,
+}: AtendimentosAReceberProps) {
   const { barbeariaId, user } = useAuth();
   const { criarLancamento } = useFinanceiro(barbeariaId, periodo);
   const [registrandoId, setRegistrandoId] = useState<string | null>(null);
@@ -53,8 +58,29 @@ export function AtendimentosAReceber({ atendimentos, isLoading, periodo }: Atend
     }
   };
 
-  if (isLoading) {
-    return <Skeleton className="h-24 w-full rounded-lg" />;
+  if (isError) {
+    return (
+      <div className="space-y-3 rounded-lg border p-4">
+        <div role="alert">
+          <h3 className="font-semibold">Não foi possível conferir os atendimentos</h3>
+          <p className="text-sm text-muted-foreground">
+            A consulta falhou. Ainda não sabemos se há atendimentos a lançar neste período.
+          </p>
+        </div>
+        <Button type="button" variant="outline" size="sm" onClick={onRetry} disabled={isFetching}>
+          {isFetching ? 'Conferindo…' : 'Tentar de novo'}
+        </Button>
+      </div>
+    );
+  }
+
+  if (isPending) {
+    return (
+      <div role="status">
+        <span className="sr-only">Conferindo atendimentos…</span>
+        <Skeleton className="h-24 w-full rounded-lg" />
+      </div>
+    );
   }
 
   if (atendimentos.length === 0) {

@@ -2192,3 +2192,17 @@ caminho, a reserva final apareceu em Meus agendamentos e houve uma única
 gravação no horário escolhido ao concluir. Os agendamentos e avisos
 temporários foram removidos. O build com TypeScript e os 135 testes passaram.
 O lint registrou 13 avisos.
+
+## Erro na conferência de atendimentos do Financeiro
+
+O bloco de atendimentos a lançar distingue consulta pendente, erro e lista
+vazia bem-sucedida. Em caso de erro, o botão **Tentar de novo** repete apenas
+a consulta do bloco. Se a atualização dos dados falhar, a mensagem de que
+todos os atendimentos estão lançados fica oculta.
+
+No Chromium com Supabase local, uma falha simulada na consulta apresentou
+o erro na primeira tentativa e voltou a apresentá-lo quando a falha
+persistiu. Ao restabelecer a resposta do banco, a nova tentativa mostrou
+a lista vazia ou o atendimento fictício a lançar, conforme os dados.
+Os registros temporários foram removidos. Passaram 135 testes e o build.
+O lint registrou 13 avisos e zero erros.

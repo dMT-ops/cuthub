@@ -97,9 +97,10 @@ export function useAtendimentosAReceber(
 
   return {
     atendimentos: query.data ?? ATENDIMENTOS_VAZIOS,
-    isLoading: query.isLoading,
+    isPending: query.isPending,
+    isFetching: query.isFetching,
     isError: query.isError,
-    error: query.error,
+    refetch: query.refetch,
   };
 }
 
