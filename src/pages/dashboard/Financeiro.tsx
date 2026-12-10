@@ -15,6 +15,7 @@ import { AtendimentosAReceber } from '@/components/financeiro/AtendimentosAReceb
 import { ComissoesAPagar } from '@/components/financeiro/ComissoesAPagar';
 import { FechamentoPorPagamento } from '@/components/financeiro/FechamentoPorPagamento';
 import { DespesasFixas } from '@/components/financeiro/DespesasFixas';
+import { ConferenciaDiaria } from '@/components/financeiro/ConferenciaDiaria';
 import { CATEGORIAS_LANCAMENTO, ROTULO_CATEGORIA } from '@/lib/financeiro';
 import { formatarMoeda } from '@/lib/utils';
 import type { LancamentoComDetalhes } from '@/services/financeiro.service';
@@ -129,6 +130,10 @@ export default function Financeiro() {
           </Button>
         </span>
       </div>
+
+      {(tipoDeUsuario === 'owner' || tipoDeUsuario === 'gerente') && barbeariaId && (
+        <ConferenciaDiaria key={barbeariaId} barbeariaId={barbeariaId} />
+      )}
 
       {/* Período */}
       <div className="flex flex-wrap items-center gap-3">

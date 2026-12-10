@@ -9,6 +9,7 @@ import type { LancamentoComDetalhes } from '@/services/financeiro.service';
 interface FechamentoPorPagamentoProps {
   lancamentos: LancamentoComDetalhes[];
   isLoading: boolean;
+  diario?: boolean;
   /** Entradas do período inteiro, do resumo — usado para provar que o fechamento fecha */
   totalDeEntradas?: number;
 }
@@ -21,6 +22,7 @@ interface FechamentoPorPagamentoProps {
 export function FechamentoPorPagamento({
   lancamentos,
   isLoading,
+  diario = false,
   totalDeEntradas,
 }: FechamentoPorPagamentoProps) {
   const linhas = useMemo(() => fecharPorFormaDePagamento(lancamentos), [lancamentos]);
@@ -48,7 +50,9 @@ export function FechamentoPorPagamento({
       <div className="border-b px-4 py-3">
         <h3 className="font-semibold">Fechamento por forma de pagamento</h3>
         <p className="text-xs text-muted-foreground">
-          Entradas do mês inteiro — os filtros de tipo e categoria não afetam este bloco
+          {diario
+            ? 'Entradas pela data do lançamento'
+            : 'Entradas do mês inteiro — os filtros de tipo e categoria não afetam este bloco'}
         </p>
       </div>
       <ul className="divide-y">
@@ -72,7 +76,7 @@ export function FechamentoPorPagamento({
         ))}
       </ul>
       <div className="flex items-center justify-between border-t bg-muted/40 px-4 py-2.5">
-        <span className="text-sm font-medium">Total conferido</span>
+        <span className="text-sm font-medium">{diario ? 'Total de entradas do dia' : 'Total conferido'}</span>
         <div className="text-right">
           <span className="font-bold">{formatarMoeda(total)}</span>
           {!confere && (

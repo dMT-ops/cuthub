@@ -13,6 +13,14 @@
 
 ## Evidência de validação
 
+A **Conferência diária** do Financeiro foi validada no Chromium em UTC com o
+Supabase local e uma barbearia no fuso de São Paulo. Foram conferidos o último
+microssegundo do dia e a virada da meia-noite, as entradas sem forma de
+pagamento, os atendimentos com receita registrada em outro dia e a
+recuperação de uma falha simulada. A visão diária ficou oculta para o perfil
+profissional. Passaram 139 testes, incluindo dias de 23 e 25 horas, e o build.
+Essa entrega usa as consultas existentes e dispensa migração.
+
 A recuperação da reserva sem resposta foi validada no Chromium e no Supabase
 local com a migração `00034`. A interface consultou a tentativa antes de
 reenviar quando a conexão caiu antes da gravação. Quando a resposta se perdeu
