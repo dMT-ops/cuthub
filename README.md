@@ -31,6 +31,12 @@ Se a confirmação da reserva ficar sem resposta, mantenha a tela aberta e cliqu
 
 Se você já fechou ou recarregou a página, confira **Meus agendamentos** antes de fazer outra reserva. A tela mantém o identificador da tentativa em memória enquanto está aberta.
 
+### Recarregar a Agenda após uma falha
+
+Se aparecer **Não foi possível carregar a agenda**, clique em **Tentar de novo**. A Agenda repete a consulta do período selecionado e mantém a visualização, a busca por cliente e o filtro de profissional. Enquanto os dados estiverem indisponíveis, os totais ficam ocultos.
+
+O aviso **Aguardando conexão** indica que a consulta será retomada quando a conexão voltar. Se a consulta carregar agendamentos e nenhum deles corresponder à busca ou ao filtro, a Agenda pede que você ajuste os filtros.
+
 ### Remarcar um atendimento
 
 Na **Agenda**, abra um agendamento confirmado, clique em **Remarcar** e escolha a nova data e o horário disponível no fuso da barbearia. Donos e gerentes podem fazer essa alteração. O atendimento mantém o profissional, a duração e o status. Se outra reserva ocupar o horário, o painel avisa e preserva o agendamento anterior. O sino apresenta o aviso mais recente de remarcação daquele atendimento. Se cliente e profissional usam a mesma conta, chega um único aviso que abre **Meus agendamentos**. Quem fez a alteração não recebe esse aviso.
