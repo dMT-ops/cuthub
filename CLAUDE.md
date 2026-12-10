@@ -1,5 +1,7 @@
 # CutHub — regras do projeto
 
+O [README](README.md) contém os comandos de desenvolvimento e o [estado atual](docs/00-status/PROJECT_STATUS.md) registra as entregas e verificações da branch padrão.
+
 Este arquivo tem **precedência sobre qualquer skill ou plugin**, incluindo o
 `superpowers`. O próprio `superpowers:using-superpowers` reconhece isso:
 instruções do humano e do `CLAUDE.md` vêm antes das skills.

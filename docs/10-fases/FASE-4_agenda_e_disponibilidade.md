@@ -1,5 +1,7 @@
 # FASE 4 — AGENDA & DISPONIBILIDADE · RELATÓRIO DE CONCLUSÃO
 
+> **Registro histórico.** A Agenda oferece remarcação de agendamentos confirmados desde o [PR #2](https://github.com/dMT-ops/cuthub/pull/2). Consulte o [estado atual](../00-status/PROJECT_STATUS.md).
+
 > Status: **concluída e validada**
 > Ordem das fases: `−1A` banco → `−1B` camada de dados → `0` menu lateral → `1` Clientes → `2` Profissionais → `3` Serviços → **`4` Agenda**
 
@@ -173,7 +175,7 @@ Todos os dados de teste foram removidos ao final.
 ## 5. Problemas encontrados fora do escopo (não corrigidos)
 
 1. **Sem UI para bloqueios.** A agenda respeita `bloqueio`, mas não há tela para criar, editar ou remover um. Hoje só é possível inserir por SQL. É o candidato natural à próxima fase.
-2. **Reagendamento não existe.** Não há como mover um agendamento de horário pela interface — só cancelar e criar outro. O botão que prometia isso era decorativo e foi removido.
+2. **Remarcação.** Na entrega original, a interface oferecia cancelamento e criação de outro atendimento. O [PR #2](https://github.com/dMT-ops/cuthub/pull/2) acrescentou a remarcação de agendamentos confirmados no fuso da barbearia.
 3. **`WaitlistSidebar.tsx`** continua sendo um stub de 10 linhas não renderizado por ninguém. Mantido porque representa uma funcionalidade planejada (fila de espera), não lixo acidental — mas hoje é código morto.
 4. **Dados do seed em UTC.** Agendamentos do seed aparecem 3 horas antes do esperado (um registro de "09:00" é exibido às 06:00), porque foram gravados como se o horário local fosse UTC. Não afeta o que a aplicação escreve — o agendamento criado na validação fez o round-trip correto — mas distorce a leitura do seed. Corrigir exige regerar `00008_seed_desenvolvimento.sql`.
 5. **Kanban sem rollback visual.** O drag-and-drop muda o status otimisticamente e depende do refetch para corrigir em caso de falha; com a mutação falhando, o card fica na coluna errada até o próximo carregamento.

@@ -1,5 +1,7 @@
 # FASE 8 — AMBIENTE REPRODUZÍVEL · RELATÓRIO DE CONCLUSÃO
 
+> **Registro histórico.** O [README](../../README.md) traz o procedimento vigente e as cinco contas de demonstração. Consulte o [estado atual](../00-status/PROJECT_STATUS.md).
+
 > Status: **concluída e validada**
 > Primeiro item da lista de arremate definida ao fim da Fase 7. Corresponde à prioridade **2 — "Bloqueio para qualquer pessoa que clone o projeto"**, que naquele relatório eu recomendei atacar antes até da integridade financeira.
 

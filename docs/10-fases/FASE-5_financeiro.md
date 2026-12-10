@@ -1,5 +1,7 @@
 # FASE 5 — FINANCEIRO · RELATÓRIO DE CONCLUSÃO
 
+> **Registro histórico.** As instruções e os resultados abaixo correspondem à época da fase. Consulte o [estado atual](../00-status/PROJECT_STATUS.md).
+
 > Status: **concluída e validada**
 > Ordem das fases: `−1A` banco → `−1B` camada de dados → `0` menu lateral → `1` Clientes → `2` Profissionais → `3` Serviços → `4` Agenda → **`5` Financeiro**
 

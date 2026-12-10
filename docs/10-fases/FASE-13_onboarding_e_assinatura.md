@@ -1,5 +1,7 @@
 # FASE 13 — Onboarding self-service e assinatura (rascunho de esquema)
 
+> **Registro histórico.** As instruções e os resultados abaixo correspondem à época da fase. Consulte o [estado atual](../00-status/PROJECT_STATUS.md).
+
 > ## ⏸ ENGAVETADO EM 2026-09-22, NO MESMO DIA EM QUE FOI ESCRITO
 >
 > Decisão do Chefe: a Fase 13 deixou de ser onboarding e cobrança e passou a

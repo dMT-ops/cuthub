@@ -1,5 +1,7 @@
 # DEV_LOG — contabilidade de sessão
 
+> As pendências desta página registram o contexto de cada sessão. Consulte o [estado atual](../00-status/PROJECT_STATUS.md) para o acompanhamento vigente.
+
 Fino de propósito. A narrativa técnica (causa raiz, medições, divergências)
 mora em `docs/_pair-engineering/log.md`; aqui fica só o que o próximo `/start`
 precisa ler para abrir o dia.
@@ -169,3 +171,11 @@ erros, 13 warnings) · build ✅ · migrations 32/32 sem drift · 3 jobs no `pg_
 - [ ] 🟡 Barbearia nova entra no catálogo vazia.
 - [ ] **Próxima fase não foi aberta** — a 14 fechou e não há ordem na fila. Tudo
       acima é acabamento e dívida.
+
+## 2026-12-09
+
+- Remarcação pelo painel integrada no [PR #2](https://github.com/dMT-ops/cuthub/pull/2). A validação local após o merge confirmou o fuso da barbearia, a atualização do sino e a preservação da reserva diante de conflito. Passaram 125 testes e o build. O lint registrou 13 avisos.
+- Contraste do percentual de desconto integrado no [PR #3](https://github.com/dMT-ops/cuthub/pull/3). Na branch da correção, o Chromium registrou 14,46:1 no tema claro e 15,12:1 no escuro.
+- Revisão da documentação com base no commit `1c2b0b4`. A validação local
+  conjunta confirmou a remarcação e o contraste. Passaram 125 testes,
+  o build e o lint com 13 avisos. Os dados de teste da remarcação foram removidos.

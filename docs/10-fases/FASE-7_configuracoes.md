@@ -1,5 +1,7 @@
 # FASE 7 — CONFIGURAÇÕES · RELATÓRIO DE CONCLUSÃO
 
+> **Registro histórico.** As instruções e os resultados abaixo correspondem à época da fase. Consulte o [estado atual](../00-status/PROJECT_STATUS.md).
+
 > Status: **concluída e validada**
 > Com esta fase, **a sequência de módulos do menu está completa**: Dashboard, Agenda, Clientes, Profissionais, Serviços, Financeiro e Configurações.
 

@@ -1,5 +1,7 @@
 # Auditoria do CutHub — setembro de 2026
 
+> O diagnóstico e os resultados abaixo correspondem a setembro de 2026. Veja o [estado atual](../00-status/PROJECT_STATUS.md) para as verificações recentes.
+
 > **Status: todos os itens corrigidos em 2026-09-19.** O relatório fica como
 > está, com o diagnóstico original — o que foi feito em cima dele está no
 > commit da correção e na entrada do log daquele dia. Reescrever o diagnóstico

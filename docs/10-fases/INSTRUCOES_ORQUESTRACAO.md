@@ -1,5 +1,7 @@
 # INSTRUÇÕES DE ORQUESTRAÇÃO — CUTHUB
 
+> **Registro histórico.** As instruções e os resultados abaixo correspondem à época da fase. Consulte o [estado atual](../00-status/PROJECT_STATUS.md).
+
 ## LEIA ESTE DOCUMENTO ANTES DE QUALQUER OUTRO
 
 Você recebeu quatro documentos: este e mais três especificações técnicas.

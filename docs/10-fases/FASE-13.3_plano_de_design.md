@@ -1,5 +1,7 @@
 # F13.3 — Plano de design da porta de entrada
 
+> **Registro histórico.** As instruções e os resultados abaixo correspondem à época da fase. Consulte o [estado atual](../00-status/PROJECT_STATUS.md).
+
 > **Primeira passada da `frontend-design`: plano, ainda não código.**
 > O método da skill é plano → crítica do plano contra o brief → só então
 > implementação. Este arquivo é o plano e a crítica.

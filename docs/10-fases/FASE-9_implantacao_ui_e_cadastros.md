@@ -1,5 +1,7 @@
 # FASE 9 — IMPLANTAÇÃO: UI/UX + CADASTRO COM VÍNCULO DE CONTA
 
+> **Registro histórico.** As instruções e os resultados abaixo correspondem à época da fase. Consulte o [estado atual](../00-status/PROJECT_STATUS.md).
+
 > Status: **concluída e validada**
 > Fase intermediária — o projeto continua evoluindo (área do cliente, área do profissional, notificações).
 

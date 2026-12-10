@@ -6,10 +6,10 @@ desenvolvida pelo grupo formado por **Diego Sant'Anna Mota, Vitor Paz, Renan
 Martins, Murilo Silva Alves e Cauê Costa** como Projeto de Extensão do curso
 de Análise e Desenvolvimento de Sistemas (ADS) da Universidade São Caetano do
 Sul (USCS), sob orientação da Profa. Karhyne Sousa Padilha de Assis. O
-documento está organizado em sete capítulos. Descrição do Problema,
+documento está organizado em sete capítulos, que tratam da Descrição do Problema,
 Objetivos de Negócio da Solução, Ideação do Produto, Prototipação do
 Software, Tecnologias Candidatas, Desenho e Especificações do Software e
-Implementação do Software. Seguidos de Conclusão, Referências e dos
+Implementação do Software. O relatório termina com Conclusão, Referências e os
 Apêndices A a G, conforme a estrutura definida pelas Orientações Gerais da
 disciplina.
 
@@ -30,7 +30,7 @@ inteiramente na **idealização do produto**: definição do problema e do
 Project Canvas, elaboração de personas e Mapa de Empatia, estudo de soluções
 concorrentes, prototipação em baixa e depois em média fidelidade, pesquisa e
 comparação de tecnologias candidatas, e por fim o desenho arquitetural
-completo do sistema no caso requisitos funcionais e não funcionais, diagramas C4,
+do sistema, incluindo requisitos funcionais e não funcionais, diagramas C4,
 casos de uso e modelagem do banco de dados. Até esse ponto, nenhuma linha de
 código de produção havia sido escrita: o produto existia como especificação.
 
@@ -38,10 +38,8 @@ código de produção havia sido escrita: o produto existia como especificação
 optou por consolidar a arquitetura definitiva do produto em torno de
 **React, Supabase (PostgreSQL) e Row Level Security**, e a partir daí
 conduziu a implementação em fases de trabalho numeradas e documentadas
-(`docs/10-fases/`), cada uma fechada com critérios objetivos de qualidade
-verificação de tipos, suíte de testes automatizados, lint e build de
-produção. Entre os marcos mais relevantes dessa primeira etapa de
-desenvolvimento, destacam-se:
+(`docs/10-fases/`), com verificação de tipos, testes automatizados, lint e build de produção.
+Entre os marcos dessa primeira etapa de desenvolvimento, destacam-se:
 
 - A implementação da fundação do produto: navegação, saneamento e
   modelagem definitiva do banco de dados, catálogo de serviços, agenda com
@@ -54,17 +52,17 @@ desenvolvimento, destacam-se:
 - A ampliação do escopo original com módulos adicionais: personalização
   visual por barbearia (identidade de marca), vitrine de produtos, área do
   cliente (histórico de agendamentos, favoritos, repetição de agendamento) e
-  um sistema de notificações automáticas por e-mail;
+  avisos e lembretes exibidos no sino da aplicação;
 - Uma **auditoria formal de qualidade** conduzida sobre a totalidade do
-  código, que identificou e corrigiu falhas de severidade crítica antes não
-  percebidas entre elas, um defeito que fazia com que a recusa de uma
+  código, que identificou e corrigiu falhas de severidade crítica. Uma delas fazia com que a recusa de uma
   solicitação de alteração de jornada de trabalho apagasse a jornada já
-  aprovada de um profissional registrada em detalhe no Capítulo 7 e no
-  Apêndice F deste relatório;
+  aprovada de um profissional. [Relatório de auditoria](../09-log/AUDITORIA-2026-09.md)
 - O início de um processo de redesign da interface de entrada do produto
   (landing page, login e cadastro), fundamentado em heurísticas de
   usabilidade e critérios de contraste de cor mensurados objetivamente, e
   detalhado no Apêndice G.
+
+Em dezembro de 2026, o painel ganhou remarcação de agendamentos confirmados no fuso da barbearia. A tela de Promoções também recebeu uma correção de contraste, validada nos temas claro e escuro. O [estado atual do projeto](../00-status/PROJECT_STATUS.md) reúne a situação dessas entregas.
 
 ## Histórico de atividades nos semestres anteriores
 
