@@ -13,10 +13,11 @@ import { useAuth } from '@/lib/auth/AuthContext';
 import { usePerfilPublico } from '@/hooks/useCatalogo';
 import { useMeusAgendamentos } from '@/hooks/useMeusAgendamentos';
 import {
-  agendamentoPublicoService, HorarioPublicoIndisponivel, ResultadoDeReservaIncerto,
+  agendamentoPublicoService, HorarioPublicoIndisponivel, OfertaDeReservaAlterada, ResultadoDeReservaIncerto,
 } from '@/services/agendamentoPublico.service';
 import { gerarHorariosDisponiveis } from '@/lib/disponibilidade';
 import { lerRetomadaDeReserva } from '@/lib/agendamento-retomada';
+import type { OfertaDeReserva } from '@/lib/oferta-reserva';
 
 const MOEDA = new Intl.NumberFormat('pt-BR', { style: 'currency', currency: 'BRL' });
 const DIAS_OFERECIDOS = 14;
@@ -54,6 +55,8 @@ function FormularioDeReserva({ slug }: { slug: string | undefined }) {
   const [enviando, setEnviando] = useState(false);
   const [tentativaIncerta, setTentativaIncerta] = useState<{ id: string; usuarioId: string } | null>(null);
   const [falhaNaVerificacao, setFalhaNaVerificacao] = useState(false);
+  const [ofertaExibida, setOfertaExibida] = useState<OfertaDeReserva | null>(null);
+  const [ofertaAnterior, setOfertaAnterior] = useState<OfertaDeReserva | null>(null);
 
   useEffect(() => {
     if (retomada && state) void navigate(pathname + search, { replace: true, preventScrollReset: true });
@@ -89,8 +92,35 @@ function FormularioDeReserva({ slug }: { slug: string | undefined }) {
     [perfil, servicoIds]
   );
 
-  const duracaoTotal = servicosEscolhidos.reduce((t, s) => t + (s.duracao_minutos ?? 0), 0);
-  const precoTotal = servicosEscolhidos.reduce((t, s) => t + Number(s.preco ?? 0), 0);
+  const ofertaAtual: OfertaDeReserva = Object.fromEntries(servicosEscolhidos.flatMap((s) => s.id ? [[s.id, {
+    precoCentavos: Math.round(Number(s.preco ?? 0) * 100),
+    duracaoMinutos: s.duracao_minutos ?? 0,
+  }]] : []));
+  const duracaoTotal = Object.values(ofertaAtual).reduce((t, s) => t + s.duracaoMinutos, 0);
+  const ofertaDoResumo = ofertaExibida ?? ofertaAtual;
+  const duracaoDoResumo = Object.values(ofertaDoResumo).reduce((t, s) => t + s.duracaoMinutos, 0);
+  const precoTotal = Object.values(ofertaDoResumo).reduce((t, s) => t + s.precoCentavos, 0) / 100;
+  const mudancas = servicosEscolhidos.flatMap((s) => {
+    const antes = s.id && ofertaAnterior?.[s.id];
+    const depois = s.id && ofertaDoResumo[s.id];
+    if (!antes || !depois) return [];
+    const itens: string[] = [];
+    if (antes.precoCentavos !== depois.precoCentavos) {
+      itens.push(`${s.nome}: preço de ${MOEDA.format(antes.precoCentavos / 100)} para ${MOEDA.format(depois.precoCentavos / 100)}`);
+    }
+    if (antes.duracaoMinutos !== depois.duracaoMinutos) {
+      itens.push(`${s.nome}: duração de ${antes.duracaoMinutos} min para ${depois.duracaoMinutos} min`);
+    }
+    return itens;
+  });
+  const detalhesDaOferta = mudancas.length > 0 && (
+    <div role="status" className="mb-3 rounded-md border p-3 text-sm">
+      <p className="font-medium">As condições da reserva mudaram</p>
+      <ul className="mt-1 list-disc space-y-1 pl-5">
+        {mudancas.map((mudanca) => <li key={mudanca}>{mudanca}</li>)}
+      </ul>
+    </div>
+  );
 
   const selecaoValida = !!profissionalEfetivo &&
     perfil?.profissionais.some((p) => p.id === profissionalEfetivo) &&
@@ -127,8 +157,10 @@ function FormularioDeReserva({ slug }: { slug: string | undefined }) {
     } else if (ocupacao.isSuccess && ocupacao.isFetchedAfterMount && !ocupacao.isFetching) {
       const disponivel = horarios.find((h) => h.getTime() === horarioParaRevalidar);
       setHorarioParaRevalidar(null);
+      setOfertaAnterior(retomada?.oferta ?? null);
       if (disponivel) {
         setHorario(disponivel);
+        setOfertaExibida(ofertaAtual);
         setPasso('confirmar');
         setAviso('Suas escolhas foram recuperadas. Confira antes de confirmar.');
       } else {
@@ -139,12 +171,13 @@ function FormularioDeReserva({ slug }: { slug: string | undefined }) {
 
   const limparHorario = () => {
     setHorario(null);
+    setOfertaExibida(null);
     setHorarioParaRevalidar(null);
     setAviso('');
   };
 
   const confirmar = async () => {
-    if (enviando || !user || !perfil?.barbearia.id || !profissionalEfetivo || !horario) return;
+    if (enviando || !user || !perfil?.barbearia.id || !profissionalEfetivo || !horario || !ofertaExibida) return;
     const tentativa = tentativaIncerta ?? { id: crypto.randomUUID(), usuarioId: user.id };
     if (tentativa.usuarioId !== user.id) return;
     setEnviando(true);
@@ -160,6 +193,7 @@ function FormularioDeReserva({ slug }: { slug: string | undefined }) {
           servicoIds,
           dataHora: horario,
           observacoes: observacoes.trim() || null,
+          oferta: ofertaExibida,
         }, tentativa.id);
       }
       // Sem isso, a lista de Meus agendamentos abre com o cache anterior e o
@@ -177,7 +211,34 @@ function FormularioDeReserva({ slug }: { slug: string | undefined }) {
         return;
       }
       setTentativaIncerta(null);
-      if (err instanceof HorarioPublicoIndisponivel) {
+      if (err instanceof OfertaDeReservaAlterada) {
+        setOfertaAnterior(ofertaExibida);
+        setOfertaExibida(err.oferta);
+        queryClient.setQueryData<typeof perfil>(['perfil_publico', slug], (atual) => atual && ({
+          ...atual,
+          servicos: atual.servicos.map((s) => {
+            const item = s.id && err.oferta[s.id];
+            return item ? { ...s, preco: item.precoCentavos / 100, duracao_minutos: item.duracaoMinutos } : s;
+          }),
+        }));
+        const consulta = await ocupacao.refetch();
+        const novaDuracao = Object.values(err.oferta).reduce((t, s) => t + s.duracaoMinutos, 0);
+        const horarioCabe = consulta.isSuccess && gerarHorariosDisponiveis({
+          dia,
+          jornada: consulta.data.jornada,
+          ocupados: consulta.data.ocupados,
+          duracaoMinutos: novaDuracao,
+        }).some((h) => h.getTime() === horario.getTime());
+        if (horarioCabe) {
+          setAviso('Confira os novos dados antes de confirmar.');
+        } else {
+          setHorario(null);
+          setPasso('horario');
+          setAviso(consulta.isError
+            ? 'Verifique a disponibilidade antes de escolher o horário novamente.'
+            : 'O horário escolhido não comporta a reserva atual. Escolha outro horário.');
+        }
+      } else if (err instanceof HorarioPublicoIndisponivel) {
         setHorario(null);
         setPasso('horario');
         setAviso(err.message);
@@ -260,6 +321,7 @@ function FormularioDeReserva({ slug }: { slug: string | undefined }) {
                         // quais horários cabem. Manter o horário escolhido aqui
                         // ofereceria um encaixe que já não existe.
                         limparHorario();
+                        setOfertaAnterior(null);
                       }}
                     >
                       <span
@@ -370,6 +432,7 @@ function FormularioDeReserva({ slug }: { slug: string | undefined }) {
             </div>
 
             <div className="mt-4">
+              {!horario && detalhesDaOferta}
               {passo === 'horario' && aviso && <p className="mb-3 text-sm">{aviso}</p>}
               {ocupacao.isLoading || (horarioParaRevalidar !== null && !ocupacao.isError) ||
                 (passo === 'horario' && !!aviso && ocupacao.isFetching) ? (
@@ -399,6 +462,7 @@ function FormularioDeReserva({ slug }: { slug: string | undefined }) {
                         onClick={() => {
                           limparHorario();
                           setHorario(h);
+                          setOfertaExibida(ofertaAtual);
                           setPasso('confirmar');
                         }}
                         className={`rounded-md border px-3 py-2 text-sm tabular-nums transition-colors ${
@@ -421,6 +485,7 @@ function FormularioDeReserva({ slug }: { slug: string | undefined }) {
           <section className="rounded-xl border bg-card p-5">
             <h2 ref={passo === 'confirmar' ? destinoDoFoco : undefined} tabIndex={-1} className="mb-4 scroll-mt-20 text-sm font-medium text-muted-foreground">4. Confirmar</h2>
             {aviso && <p className="mb-3 text-sm">{aviso}</p>}
+            {detalhesDaOferta}
 
             <dl className="space-y-1 text-sm">
               <div className="flex justify-between gap-4">
@@ -435,7 +500,7 @@ function FormularioDeReserva({ slug }: { slug: string | undefined }) {
               </div>
               <div className="flex justify-between gap-4">
                 <dt className="text-muted-foreground">Duração</dt>
-                <dd>{duracaoTotal} min</dd>
+                <dd>{duracaoDoResumo} min</dd>
               </div>
               <div className="flex justify-between gap-4 pt-1 font-medium">
                 <dt>Total</dt>
@@ -465,7 +530,7 @@ function FormularioDeReserva({ slug }: { slug: string | undefined }) {
                 style={cor ? { backgroundColor: cor, color: '#0a0a0a' } : undefined}
                 onClick={() => void confirmar()}
               >
-                {enviando ? 'Confirmando...' : 'Confirmar agendamento'}
+                {enviando ? 'Confirmando...' : mudancas.length > 0 ? 'Confirmar com as alterações' : 'Confirmar agendamento'}
               </Button>
             ) : (
               <div className="mt-4 space-y-3 rounded-md border border-border bg-muted/40 p-4">
@@ -478,6 +543,7 @@ function FormularioDeReserva({ slug }: { slug: string | undefined }) {
                       reserva: {
                         slug, servicoIds, profissionalId: profissionalEfetivo,
                         horario: horario.getTime(), criadoEm: Date.now(),
+                        oferta: ofertaDoResumo,
                       },
                     },
                   })}>

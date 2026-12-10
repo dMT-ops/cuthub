@@ -13,6 +13,19 @@
 
 ## Evidência de validação
 
+A revisão de preço e duração foi validada no Chromium com emulação de iPhone e
+Supabase local. Quando a nova duração ainda cabia, a reserva só foi gravada
+após o novo aceite. Quando deixou de caber, a tela voltou à grade mantendo os
+serviços selecionados. Passaram 141 testes da aplicação, seis verificações
+SQL dessa revisão e o build.
+
+## Situação da revisão de preço e duração
+
+A migração `00035` foi aplicada no Supabase local. A situação das migrações
+`00033` a `00035` em produção permanece sem verificação.
+
+## Validações anteriores
+
 A **Conferência diária** do Financeiro foi validada no Chromium em UTC com o
 Supabase local e uma barbearia no fuso de São Paulo. Foram conferidos o último
 microssegundo do dia e a virada da meia-noite, as entradas sem forma de

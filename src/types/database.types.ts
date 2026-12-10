@@ -789,6 +789,9 @@ isOneToOne: false
 "admin_definir_status_usuario":
 { Args: { "p_motivo"?: string,"p_status": string,"p_usuario_id": string }; Returns: undefined
                            },
+"agendar_com_oferta":
+{ Args: { "p_barbearia_id": string,"p_data_hora": string,"p_observacoes"?: string,"p_oferta": Json,"p_profissional_id": string,"p_servico_ids": (string)[],"p_tentativa_id": string }; Returns: string
+                           },
 "agendar_com_tentativa":
 { Args: { "p_barbearia_id": string,"p_data_hora": string,"p_observacoes"?: string,"p_profissional_id": string,"p_servico_ids": (string)[],"p_tentativa_id": string }; Returns: string
                            },

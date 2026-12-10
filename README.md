@@ -21,6 +21,10 @@ Se alguém ocupar a vaga durante o login ou antes do envio, a tela volta à esco
 
 A retomada pelo login expira em 30 minutos. Preencha as preferências em texto livre após entrar. A criação de conta e a retomada em outro dispositivo ficam fora desse fluxo.
 
+### Revisar alterações no preço ou na duração
+
+Ao confirmar uma reserva, o CutHub confere o preço e a duração de cada serviço. Se houver mudança, a tela mostra os valores anteriores e os novos. Se o horário continuar disponível para a nova duração, clique em **Confirmar com as alterações**. Se o atendimento já não couber, a tela volta à grade com os serviços selecionados para você escolher outra hora antes de confirmar.
+
 ### Recuperar uma confirmação sem resposta
 
 Se a confirmação da reserva ficar sem resposta, mantenha a tela aberta e clique em **Verificar e tentar de novo** quando a conexão voltar. Se a reserva já foi registrada, o CutHub abre **Meus agendamentos**. Se a consulta não encontrar a tentativa, o CutHub reenvia a mesma solicitação com o mesmo identificador. Se a consulta falhar, o botão permanece disponível para uma nova verificação.
@@ -85,6 +89,8 @@ As contas abaixo usam a senha `senha123` no Supabase local.
 
 A recuperação de reservas depende da migração [`00034`](supabase/migrations/00034_reserva_publica_idempotente.sql). Ela grava a reserva e o resultado da tentativa na mesma transação, restringe a consulta à conta que iniciou a tentativa e devolve o mesmo resultado para reenvios com a mesma chave. Em qualquer ambiente que receba a mudança, aplique a migração antes de disponibilizar o frontend que usa as novas funções.
 
+A revisão de preço e duração depende da migração [`00035`](supabase/migrations/00035_revisao_preco_duracao_reserva.sql). Ela usa o registro de tentativas da `00034` e valida a oferta na mesma transação que grava a reserva. Em um ambiente novo, aplique as duas em ordem antes de disponibilizar o frontend atualizado.
+
 Com `.env.local` configurado, use:
 
 ```bash
@@ -100,6 +106,7 @@ Com o Supabase local iniciado e os dados de demonstração carregados, execute a
 ```bash
 npx supabase test db supabase/tests/aviso_unico_de_remarcacao.sql
 npx supabase test db supabase/tests/reserva_publica_idempotente.sql
+npx supabase test db supabase/tests/revisao_preco_duracao_reserva.sql
 ```
 
 ## Estrutura
