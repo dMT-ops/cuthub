@@ -1,5 +1,5 @@
-import { useMemo, useState } from 'react';
-import { Link, useNavigate, useParams, useSearchParams } from 'react-router-dom';
+import { useEffect, useMemo, useRef, useState } from 'react';
+import { Link, useLocation, useNavigate, useParams, useSearchParams } from 'react-router-dom';
 import { addDays, format, isSameDay, startOfDay } from 'date-fns';
 import { ptBR } from 'date-fns/locale';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
@@ -12,8 +12,9 @@ import { Skeleton } from '@/components/ui/skeleton';
 import { useAuth } from '@/lib/auth/AuthContext';
 import { usePerfilPublico } from '@/hooks/useCatalogo';
 import { useMeusAgendamentos } from '@/hooks/useMeusAgendamentos';
-import { agendamentoPublicoService } from '@/services/agendamentoPublico.service';
+import { agendamentoPublicoService, HorarioPublicoIndisponivel } from '@/services/agendamentoPublico.service';
 import { gerarHorariosDisponiveis } from '@/lib/disponibilidade';
+import { lerRetomadaDeReserva } from '@/lib/agendamento-retomada';
 
 const MOEDA = new Intl.NumberFormat('pt-BR', { style: 'currency', currency: 'BRL' });
 const DIAS_OFERECIDOS = 14;
@@ -22,21 +23,41 @@ type Passo = 'servicos' | 'profissional' | 'horario' | 'confirmar';
 
 export default function AgendarNaBarbearia() {
   const { slug } = useParams<{ slug: string }>();
+  return <FormularioDeReserva key={slug} slug={slug} />;
+}
+
+function FormularioDeReserva({ slug }: { slug: string | undefined }) {
   const [params] = useSearchParams();
+  const { pathname, search, state } = useLocation();
   const navigate = useNavigate();
   const { user } = useAuth();
   const { perfil, naoEncontrada, isLoading } = usePerfilPublico(slug);
   const { agendamentos } = useMeusAgendamentos();
 
-  const [servicoIds, setServicoIds] = useState<string[]>([]);
+  const [retomada] = useState(() => {
+    const reserva = lerRetomadaDeReserva(state);
+    return reserva?.slug === slug ? reserva : null;
+  });
+  const [horarioParaRevalidar, setHorarioParaRevalidar] = useState(retomada?.horario ?? null);
+  const [aviso, setAviso] = useState('');
+  const destinoDoFoco = useRef<HTMLHeadingElement>(null);
+  const [servicoIds, setServicoIds] = useState<string[]>(retomada?.servicoIds ?? []);
   // `null` significa "ainda não escolhi". O profissional efetivo pode vir da
   // URL do "Repetir" — ver `profissionalEfetivo` abaixo.
-  const [profissionalId, setProfissionalId] = useState<string | null>(null);
-  const [dia, setDia] = useState<Date>(() => startOfDay(new Date()));
+  const [profissionalId, setProfissionalId] = useState<string | null>(retomada?.profissionalId ?? null);
+  const [dia, setDia] = useState<Date>(() => startOfDay(Math.max(retomada?.horario ?? 0, Date.now())));
   const [horario, setHorario] = useState<Date | null>(null);
   const [observacoes, setObservacoes] = useState('');
-  const [passo, setPasso] = useState<Passo>('servicos');
+  const [passo, setPasso] = useState<Passo>(retomada ? 'horario' : 'servicos');
   const [enviando, setEnviando] = useState(false);
+
+  useEffect(() => {
+    if (retomada && state) void navigate(pathname + search, { replace: true, preventScrollReset: true });
+  }, [navigate, pathname, retomada, search, state]);
+
+  useEffect(() => {
+    if (aviso) destinoDoFoco.current?.focus();
+  }, [aviso]);
 
   const cor = perfil?.barbearia.cor_primaria ?? undefined;
   const repetirId = params.get('repetir');
@@ -67,10 +88,14 @@ export default function AgendarNaBarbearia() {
   const duracaoTotal = servicosEscolhidos.reduce((t, s) => t + (s.duracao_minutos ?? 0), 0);
   const precoTotal = servicosEscolhidos.reduce((t, s) => t + Number(s.preco ?? 0), 0);
 
+  const selecaoValida = !!profissionalEfetivo &&
+    perfil?.profissionais.some((p) => p.id === profissionalEfetivo) &&
+    servicosEscolhidos.length > 0 && servicosEscolhidos.length === servicoIds.length;
   const ocupacao = useQuery({
     queryKey: ['ocupacao_publica', profissionalEfetivo, dia.toISOString()],
     queryFn: () => agendamentoPublicoService.obterOcupacao(profissionalEfetivo!, dia),
-    enabled: !!profissionalEfetivo && servicoIds.length > 0,
+    enabled: !!selecaoValida,
+    refetchOnMount: retomada ? 'always' : undefined,
   });
 
   const horarios = useMemo(() => {
@@ -87,6 +112,33 @@ export default function AgendarNaBarbearia() {
 
   const queryClient = useQueryClient();
 
+  // Um horário restaurado só vira seleção após uma consulta feita nesta montagem.
+  if (horarioParaRevalidar !== null && perfil) {
+    if (!selecaoValida) {
+      setHorarioParaRevalidar(null);
+      setServicoIds(servicosEscolhidos.flatMap((s) => s.id ? [s.id] : []));
+      if (!perfil.profissionais.some((p) => p.id === profissionalId)) setProfissionalId(null);
+      setPasso('servicos');
+      setAviso('Sua seleção mudou. Confira os serviços e o profissional antes de escolher um horário.');
+    } else if (ocupacao.isSuccess && ocupacao.isFetchedAfterMount && !ocupacao.isFetching) {
+      const disponivel = horarios.find((h) => h.getTime() === horarioParaRevalidar);
+      setHorarioParaRevalidar(null);
+      if (disponivel) {
+        setHorario(disponivel);
+        setPasso('confirmar');
+        setAviso('Suas escolhas foram recuperadas. Confira antes de confirmar.');
+      } else {
+        setAviso('O horário escolhido não está mais disponível. Escolha outro horário.');
+      }
+    }
+  }
+
+  const limparHorario = () => {
+    setHorario(null);
+    setHorarioParaRevalidar(null);
+    setAviso('');
+  };
+
   const confirmar = async () => {
     if (!perfil?.barbearia.id || !profissionalEfetivo || !horario) return;
     setEnviando(true);
@@ -102,16 +154,16 @@ export default function AgendarNaBarbearia() {
       // agendamento recém-criado só aparece depois de recarregar a página.
       await queryClient.invalidateQueries({ queryKey: ['meus_agendamentos'] });
       void queryClient.invalidateQueries({ queryKey: ['ocupacao_publica'] });
-      toast.success('Agendamento confirmado!');
+      toast.success('Solicitação enviada. Acompanhe em Meus agendamentos.');
       navigate('/minha-conta/agendamentos');
     } catch (err: any) {
-      toast.error(err.message || 'Não foi possível confirmar o agendamento');
-      // Horário tomado no meio do caminho: volta para a escolha em vez de
-      // deixar a pessoa presa numa confirmação que não vai passar.
-      if (String(err.message).includes('horário')) {
+      if (err instanceof HorarioPublicoIndisponivel) {
         setHorario(null);
         setPasso('horario');
+        setAviso(err.message);
         void ocupacao.refetch();
+      } else {
+        toast.error(err.message || 'Não foi possível confirmar o agendamento');
       }
     } finally {
       setEnviando(false);
@@ -157,9 +209,10 @@ export default function AgendarNaBarbearia() {
       </header>
 
       <main className="mx-auto max-w-2xl space-y-6 px-4 py-6">
+        {aviso && <p role="status" className="sr-only">{aviso}</p>}
         {/* ---------------- Passo 1: serviços ---------------- */}
         <section>
-          <h2 className="mb-3 flex items-center gap-2 text-sm font-medium text-muted-foreground">
+          <h2 ref={passo === 'servicos' ? destinoDoFoco : undefined} tabIndex={-1} className="mb-3 flex scroll-mt-20 items-center gap-2 text-sm font-medium text-muted-foreground">
             <Scissors className="h-4 w-4" aria-hidden="true" /> 1. O que você quer fazer
           </h2>
 
@@ -185,7 +238,7 @@ export default function AgendarNaBarbearia() {
                         // Trocar de serviço muda a duração, e a duração decide
                         // quais horários cabem. Manter o horário escolhido aqui
                         // ofereceria um encaixe que já não existe.
-                        setHorario(null);
+                        limparHorario();
                       }}
                     >
                       <span
@@ -232,7 +285,7 @@ export default function AgendarNaBarbearia() {
                       aria-pressed={ativo}
                       onClick={() => {
                         setProfissionalId(p.id ?? null);
-                        setHorario(null);
+                        limparHorario();
                         setPasso('horario');
                       }}
                       className={`flex items-center gap-3 rounded-lg border p-4 text-left transition-colors ${
@@ -264,7 +317,7 @@ export default function AgendarNaBarbearia() {
         {/* ---------------- Passo 3: dia e hora ---------------- */}
         {profissionalEfetivo && servicoIds.length > 0 && (
           <section>
-            <h2 className="mb-3 flex items-center gap-2 text-sm font-medium text-muted-foreground">
+            <h2 ref={passo === 'horario' ? destinoDoFoco : undefined} tabIndex={-1} className="mb-3 flex scroll-mt-20 items-center gap-2 text-sm font-medium text-muted-foreground">
               <Clock className="h-4 w-4" aria-hidden="true" /> 3. Quando
             </h2>
 
@@ -278,7 +331,8 @@ export default function AgendarNaBarbearia() {
                     aria-pressed={ativo}
                     onClick={() => {
                       setDia(d);
-                      setHorario(null);
+                      limparHorario();
+                      setPasso('horario');
                     }}
                     className={`flex shrink-0 flex-col items-center rounded-lg border px-3 py-2 text-sm transition-colors ${
                       ativo ? 'border-primary font-medium' : 'hover:bg-muted/40'
@@ -295,12 +349,18 @@ export default function AgendarNaBarbearia() {
             </div>
 
             <div className="mt-4">
-              {ocupacao.isLoading ? (
-                <Skeleton className="h-24 w-full" />
+              {passo === 'horario' && aviso && <p className="mb-3 text-sm">{aviso}</p>}
+              {ocupacao.isLoading || (horarioParaRevalidar !== null && !ocupacao.isError) ||
+                (passo === 'horario' && !!aviso && ocupacao.isFetching) ? (
+                <div>
+                  <p role="status" className="mb-2 text-sm text-muted-foreground">Conferindo horários…</p>
+                  <Skeleton className="h-24 w-full" />
+                </div>
               ) : ocupacao.isError ? (
-                <p className="rounded-lg border border-dashed p-6 text-center text-sm text-destructive">
-                  {(ocupacao.error as Error)?.message}
-                </p>
+                <div className="space-y-3 rounded-lg border border-dashed p-6 text-center">
+                  <p className="text-sm text-destructive">Não foi possível consultar os horários.</p>
+                  <Button variant="outline" onClick={() => void ocupacao.refetch()}>Tentar de novo</Button>
+                </div>
               ) : horarios.length === 0 ? (
                 <p className="rounded-lg border border-dashed p-6 text-center text-sm text-muted-foreground">
                   Sem horário livre neste dia para {duracaoTotal} minutos de atendimento.
@@ -316,6 +376,7 @@ export default function AgendarNaBarbearia() {
                         type="button"
                         aria-pressed={ativo}
                         onClick={() => {
+                          limparHorario();
                           setHorario(h);
                           setPasso('confirmar');
                         }}
@@ -337,7 +398,8 @@ export default function AgendarNaBarbearia() {
         {/* ---------------- Passos 4 e 5: login e confirmação ---------------- */}
         {horario && (
           <section className="rounded-xl border bg-card p-5">
-            <h2 className="mb-4 text-sm font-medium text-muted-foreground">4. Confirmar</h2>
+            <h2 ref={passo === 'confirmar' ? destinoDoFoco : undefined} tabIndex={-1} className="mb-4 scroll-mt-20 text-sm font-medium text-muted-foreground">4. Confirmar</h2>
+            {aviso && <p className="mb-3 text-sm">{aviso}</p>}
 
             <dl className="space-y-1 text-sm">
               <div className="flex justify-between gap-4">
@@ -385,20 +447,21 @@ export default function AgendarNaBarbearia() {
                 {enviando ? 'Confirmando...' : 'Confirmar agendamento'}
               </Button>
             ) : (
-              // Passo 4 da spec: sem conta, não avança. O aviso vem antes do
-              // botão em vez de o clique falhar — e o retorno traz a pessoa de
-              // volta para cá com as escolhas ainda na tela.
               <div className="mt-4 space-y-3 rounded-md border border-border bg-muted/40 p-4">
                 <p className="text-sm">
-                  Falta entrar na sua conta para confirmar. Suas escolhas continuam
-                  aqui quando você voltar.
+                  Entre na sua conta para continuar. Vamos conferir novamente se o horário está livre.
                 </p>
                 <div className="flex flex-wrap gap-2">
-                  <Button asChild size="sm">
-                    <Link to="/login" state={{ voltarPara: `/b/${slug}/agendar` }}>
-                      <LogIn className="mr-2 h-4 w-4" aria-hidden="true" />
-                      Entrar
-                    </Link>
+                  <Button size="sm" onClick={() => navigate('/login', {
+                    state: {
+                      reserva: {
+                        slug, servicoIds, profissionalId: profissionalEfetivo,
+                        horario: horario.getTime(), criadoEm: Date.now(),
+                      },
+                    },
+                  })}>
+                    <LogIn className="mr-2 h-4 w-4" aria-hidden="true" />
+                    Entrar
                   </Button>
                   <Button asChild size="sm" variant="outline">
                     <Link to="/cadastro">Criar conta</Link>
@@ -409,6 +472,7 @@ export default function AgendarNaBarbearia() {
           </section>
         )}
 
+        {passo === 'servicos' && aviso && <p className="text-sm">{aviso}</p>}
         {veioDoRepetir && (
           <p className="text-center text-xs text-muted-foreground">
             <Badge variant="outline" className="mr-2">Repetir</Badge>

@@ -14,6 +14,8 @@ export interface PedidoDeAgendamento {
   observacoes?: string | null;
 }
 
+export class HorarioPublicoIndisponivel extends Error {}
+
 /**
  * O agendamento pelo lado de fora passa inteiro por RPC, e não pelas tabelas.
  *
@@ -72,7 +74,14 @@ export const agendamentoPublicoService = {
       p_observacoes: pedido.observacoes ?? undefined,
     });
 
-    if (error) throw new Error(traduzir(error.message));
+    if (error) {
+      if (error.code === '23P01') {
+        throw new HorarioPublicoIndisponivel('Este horário acabou de ser ocupado. Escolha outro.');
+      }
+      const horarioInvalido = HORARIOS_INVALIDOS.find(([trecho]) => error.message.includes(trecho));
+      if (horarioInvalido) throw new HorarioPublicoIndisponivel(horarioInvalido[1]);
+      throw new Error(traduzir(error.message));
+    }
     return data as string;
   },
 };
@@ -82,13 +91,16 @@ export const agendamentoPublicoService = {
  * depender do encoding do banco. Aqui viram texto de produto — mesmo padrão de
  * `acessos.service.ts` e do tratamento da constraint em `agendamentos.service.ts`.
  */
-const MENSAGENS: Array<[string, string]> = [
+const HORARIOS_INVALIDOS: Array<[string, string]> = [
   ['agendamento_sem_sobreposicao', 'Este horário acabou de ser ocupado. Escolha outro.'],
   ['Escolha um horario no futuro', 'Escolha um horário no futuro.'],
-  ['Selecione ao menos um servico', 'Selecione ao menos um serviço.'],
-  ['Algum servico selecionado nao esta disponivel', 'Algum serviço escolhido não está mais disponível.'],
   ['Horario fora da jornada', 'Este profissional não atende nesse horário.'],
   ['Horario indisponivel nesta barbearia', 'Este horário não está disponível.'],
+];
+
+const MENSAGENS: Array<[string, string]> = [
+  ['Selecione ao menos um servico', 'Selecione ao menos um serviço.'],
+  ['Algum servico selecionado nao esta disponivel', 'Algum serviço escolhido não está mais disponível.'],
   ['Profissional indisponivel', 'Este profissional não está disponível nesta barbearia.'],
   ['Esta barbearia nao esta aceitando agendamentos', 'Esta barbearia não está aceitando agendamentos pelo site.'],
   ['Autenticacao obrigatoria', 'Entre na sua conta para agendar.'],

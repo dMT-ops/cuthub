@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { useNavigate, Link } from 'react-router-dom';
+import { useLocation, useNavigate, Link } from 'react-router-dom';
 import { supabase } from '@/lib/supabase';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
@@ -8,10 +8,13 @@ import { AuthLayout } from '@/components/auth/AuthLayout';
 import { AlertaDeErro } from '@/components/auth/AlertaDeErro';
 import { CampoDeSenha } from '@/components/auth/CampoDeSenha';
 import { authService } from '@/services/auth.service';
-import { rotaInicialDoPapel } from '@/lib/auth/areas';
+import { PAPEIS_POR_AREA, rotaInicialDoPapel } from '@/lib/auth/areas';
+import { lerRetomadaDeReserva } from '@/lib/agendamento-retomada';
 
 export default function Login() {
   const navigate = useNavigate();
+  const { state } = useLocation();
+  const reserva = lerRetomadaDeReserva(state);
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
   const [loading, setLoading] = useState(false);
@@ -44,6 +47,10 @@ export default function Login() {
     // novo", que é melhor do que travar o login.
     try {
       const perfil = data.user ? await authService.obterPerfil(data.user.id) : null;
+      if (reserva && perfil && PAPEIS_POR_AREA.cliente.includes(perfil.tipo)) {
+        navigate(`/b/${reserva.slug}/agendar`, { replace: true, state: { reserva } });
+        return;
+      }
       // Quem so e cliente vai direto: perguntar 'como voce quer entrar?' para
       // quem so tem uma porta e atrito puro. Quem trabalha numa barbearia
       // escolhe, porque tem duas vidas no produto.
@@ -62,7 +69,7 @@ export default function Login() {
   return (
     <AuthLayout
       titulo="Entrar"
-      descricao="Acesse o painel da sua barbearia."
+      descricao={reserva ? 'Entre para continuar sua reserva.' : 'Acesse o painel da sua barbearia.'}
       rodape={
         <>
           Não tem uma conta?{' '}

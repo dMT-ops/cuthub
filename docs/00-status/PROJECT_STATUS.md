@@ -13,6 +13,16 @@
 
 ## Evidência de validação
 
+Na retomada da reserva pública, o cliente volta à mesma barbearia depois de
+entrar com uma conta existente. A tela restaura
+serviços, profissional e dia e consulta a disponibilidade antes de recuperar
+o horário. O fluxo foi validado com dados fictícios no Supabase local e no
+Chromium com emulação de iPhone 13, toque, viewport de 390 px e fuso de São
+Paulo. Passaram os cenários de vaga livre após recarregar o login, vaga
+ocupada durante o login e vaga ocupada no envio. Nos dois conflitos, foi
+possível selecionar outra hora e encontrar a solicitação em **Meus
+agendamentos**. Os 135 testes e o build passaram.
+
 Em `f8ba085`, passaram 125 testes da aplicação, quatro verificações SQL e o build. O lint registrou 13 avisos e zero erros. No Chromium, o aviso único abriu a reserva atualizada. Os três percentuais da Agenda e os controles de data da Agenda e do Financeiro atingiram pelo menos 4,70:1 nos dois temas. A navegação por teclado na Agenda também passou.
 
 Na revisão local da branch padrão em `1c2b0b4`, passaram 125 testes em 17

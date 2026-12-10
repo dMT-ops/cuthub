@@ -13,6 +13,14 @@ O CutHub é uma aplicação de agendamento e gestão para barbearias. O frontend
 
 A ficha `cliente` pertence à barbearia e pode ser vinculada a uma conta por `usuario_id`. As políticas de acesso consideram a barbearia, o papel e o vínculo do usuário, conforme a operação.
 
+### Retomar uma reserva depois de entrar
+
+Na página de agendamento da barbearia, escolha os serviços, o profissional, o dia e o horário. Se estiver sem sessão, clique em **Entrar** no resumo e use uma conta existente. O CutHub volta à reserva na mesma aba e confere se a vaga continua livre antes de permitir o envio.
+
+Se alguém ocupar a vaga durante o login ou antes do envio, a tela volta à escolha de horários e mantém os serviços, o profissional e o dia. Escolha outra hora e envie a solicitação para acompanhá-la em **Meus agendamentos**.
+
+A retomada pelo login expira em 30 minutos. Preencha as preferências em texto livre após entrar. A criação de conta e a retomada em outro dispositivo ficam fora desse fluxo.
+
 ### Remarcar um atendimento
 
 Na **Agenda**, abra um agendamento confirmado, clique em **Remarcar** e escolha a nova data e o horário disponível no fuso da barbearia. Donos e gerentes podem fazer essa alteração. O atendimento mantém o profissional, a duração e o status. Se outra reserva ocupar o horário, o painel avisa e preserva o agendamento anterior. O sino apresenta o aviso mais recente de remarcação daquele atendimento. Se cliente e profissional usam a mesma conta, chega um único aviso que abre **Meus agendamentos**. Quem fez a alteração não recebe esse aviso.
