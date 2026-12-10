@@ -118,7 +118,9 @@ export default function AgendaHome() {
     agendamentos,
     isLoading,
     isError,
-    error,
+    isFetching,
+    isPaused,
+    refetch,
     remarcar,
     isRemarcando,
     atualizarStatus,
@@ -217,13 +219,13 @@ export default function AgendaHome() {
   return (
     <div className="h-[calc(100vh-5rem)] flex flex-col space-y-4">
       {/* 1. KPIs Visuais (Gráficos / Barras de Progresso) */}
-      <div className="grid grid-cols-5 gap-4">
+      <div className={isError || isLoading || isPaused ? 'hidden' : 'grid grid-cols-5 gap-4'}>
         {/* Total */}
         <div className="bg-card border rounded-lg p-4 shadow-sm flex flex-col justify-between hover:shadow-md transition-all">
           <p className="text-sm font-medium text-muted-foreground">Total de Agendamentos</p>
           <div className="mt-2 flex items-baseline gap-2">
             <span className="text-3xl font-bold">{kpis.total}</span>
-            <span className="text-xs text-muted-foreground">Hoje</span>
+            <span className="text-xs text-muted-foreground">No período</span>
           </div>
         </div>
 
@@ -455,17 +457,42 @@ export default function AgendaHome() {
       <div className="flex flex-1 overflow-hidden">
         {/* Main View Area */}
         <div className="flex-1 overflow-hidden bg-card border rounded-lg flex flex-col shadow-sm">
-          {isError ? (
-            <div className="flex-1 flex flex-col items-center justify-center text-center p-8">
-              <p className="font-semibold">Não foi possível carregar a agenda</p>
+          {isPaused ? (
+            <div role="status" className="flex-1 flex flex-col items-center justify-center text-center p-8">
+              <p className="font-semibold">Aguardando conexão</p>
               <p className="text-sm text-muted-foreground mt-1">
-                {(error as Error)?.message || 'Erro desconhecido ao consultar os agendamentos.'}
+                A consulta da agenda será retomada quando a conexão voltar.
               </p>
             </div>
+          ) : isError ? (
+            <div className="flex-1 flex flex-col items-center justify-center text-center p-8">
+              <div role="alert">
+                <h2 className="font-semibold">Não foi possível carregar a agenda</h2>
+                <p className="text-sm text-muted-foreground mt-1">
+                  A consulta falhou. Tente carregar novamente os agendamentos do período selecionado.
+                </p>
+              </div>
+              <Button
+                type="button"
+                variant="outline"
+                className="mt-4"
+                disabled={isFetching}
+                onClick={() => void refetch()}
+              >
+                {isFetching ? 'Carregando agenda…' : 'Tentar de novo'}
+              </Button>
+            </div>
           ) : isLoading ? (
-            <div className="flex-1 flex flex-col items-center justify-center text-muted-foreground">
-              <div className="animate-spin rounded-full h-8 w-8 border-b-2 border-primary mb-2"></div>
-              Carregando agenda...
+            <div role="status" className="flex-1 flex flex-col items-center justify-center text-muted-foreground">
+              <div aria-hidden="true" className="animate-spin rounded-full h-8 w-8 border-b-2 border-primary mb-2" />
+              Carregando agenda…
+            </div>
+          ) : agendamentos.length > 0 && filteredAgendamentos.length === 0 ? (
+            <div role="status" className="flex-1 flex flex-col items-center justify-center text-center p-8">
+              <p className="font-semibold">Nenhum agendamento corresponde aos filtros</p>
+              <p className="text-sm text-muted-foreground mt-1">
+                Ajuste a busca por cliente ou selecione outro profissional.
+              </p>
             </div>
           ) : (
             <>

@@ -1,11 +1,12 @@
 # CutHub — estado atual
 
-- **Revisão documental:** 2026-12-09
+- **Revisão documental:** 2026-12-10
 - **Branch padrão:** `feat/fase-implantacao`
 - **Revisão de código de referência:** [`15ff3f1`](https://github.com/dMT-ops/cuthub/commit/15ff3f142273cd62fede231c26dee5dbe016a8ac)
 
 ## Entregas recentes
 
+- **Recuperação da Agenda.** A consulta do período oferece **Tentar de novo** após uma falha e preserva a visualização e os filtros. Os totais ficam ocultos enquanto os dados estiverem indisponíveis. A mudança dispensa migração. [Guia da Agenda](../../README.md#recarregar-a-agenda-após-uma-falha)
 - **Revisão da reserva pública.** Preço ou duração alterados pedem novo aceite. Quando o horário deixa de comportar o atendimento, a tela volta à grade com os serviços selecionados. [PR #10](https://github.com/dMT-ops/cuthub/pull/10)
 - **Conferência diária.** A gestão confere entradas por forma de pagamento e atendimentos a lançar no fuso da barbearia. A data do lançamento e a do atendimento determinam suas respectivas listas. [PR #9](https://github.com/dMT-ops/cuthub/pull/9)
 - **Recuperação de reserva.** Se a confirmação ficar sem resposta, o CutHub consulta a tentativa antes de reenviá-la com a mesma chave. [PR #8](https://github.com/dMT-ops/cuthub/pull/8)
@@ -18,6 +19,8 @@
 - **Fase 14.** O caixa do profissional e os avisos no sino foram entregues. As migrações de lembretes, resumo de agenda e monitoramento de tarefas agendadas foram validadas localmente.
 
 ## Evidência de validação
+
+No Chromium com o Supabase local, a Agenda exibiu o aviso quando a consulta falhou e novamente quando a primeira tentativa repetiu a falha. Após restabelecer a consulta, a tela manteve o período, a visualização em lista e a busca. O agendamento fictício apareceu ao limpar a busca e foi removido após a validação. Passaram os 141 testes da aplicação e o build.
 
 A revisão de preço e duração foi validada no Chromium com emulação de iPhone e
 Supabase local. Quando a nova duração ainda cabia, a reserva só foi gravada
