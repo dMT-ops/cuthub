@@ -39,6 +39,8 @@ Por exemplo, em uma barbearia de São Paulo, um atendimento às 23h30 de terça 
 
 ### Recarregar a Agenda após uma falha
 
+Se aparecer **Não foi possível consultar o fuso da barbearia**, clique em **Tentar de novo** para recuperar a configuração. A Agenda mantém a data selecionada, a visualização e os filtros. Dia, Lista e Kanban aguardam o fuso cadastrado antes de consultar os atendimentos.
+
 Se aparecer **Não foi possível carregar a agenda**, clique em **Tentar de novo**. A Agenda repete a consulta do período selecionado e mantém a visualização, a busca por cliente e o filtro de profissional. Enquanto os dados estiverem indisponíveis, os totais ficam ocultos.
 
 O aviso **Aguardando conexão** indica que a consulta será retomada quando a conexão voltar. Se a consulta carregar agendamentos e nenhum deles corresponder à busca ou ao filtro, a Agenda pede que você ajuste os filtros.

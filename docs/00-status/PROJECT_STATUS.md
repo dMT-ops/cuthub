@@ -1,10 +1,12 @@
 # CutHub — estado atual
 
-- **Revisão documental:** 2026-12-10
+- **Revisão documental:** 2026-12-14
 - **Branch padrão:** `feat/fase-implantacao`
 - **Revisão de código de referência:** [`86319eb`](https://github.com/dMT-ops/cuthub/commit/86319ebca5f15576aadff2e582b4a6144be1ead4)
 
 ## Entregas recentes
+
+- **Recuperação do fuso da Agenda.** Quando a consulta inicial da barbearia falha, **Tentar de novo** recupera o fuso cadastrado e mantém a data, a visualização e os filtros. A validação local em Chromium UTC confirmou a recuperação de um atendimento às 23h30 no dia correto em Manaus.
 
 - **Fuso da Agenda diária.** Dia, Lista e Kanban consultam o intervalo entre a meia-noite da data selecionada (inclusive) e a meia-noite seguinte (exclusive), no fuso cadastrado. A Agenda e a Conferência diária compartilham o cálculo em `src/lib/dia-da-barbearia.ts`. A alteração dispensa migração.
 

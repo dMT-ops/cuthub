@@ -191,3 +191,8 @@ erros, 13 warnings) · build ✅ · migrations 32/32 sem drift · 3 jobs no `pg_
 
 - O commit de merge `86319eb` integrou a recuperação da consulta da Agenda. O GitHub registra o [PR #11 como fechado](https://github.com/dMT-ops/cuthub/pull/11).
 - Dia, Lista e Kanban passaram a usar o fuso da barbearia na consulta e na exibição. A validação local cobriu a virada da meia-noite, o botão **Hoje** e a recuperação de falha com **Tentar de novo**. Os 141 testes da aplicação e o build passaram.
+
+## 2026-12-14
+
+- O [PR #12](https://github.com/dMT-ops/cuthub/pull/12) integrou o fuso das visões diárias. O teste da meia-noite passou após o merge em UTC e São Paulo.
+- A Agenda ganhou nova tentativa para a consulta do fuso. No Supabase local, a simulação de falha em uma barbearia em Manaus confirmou a recuperação do atendimento das 23h30 com a data, a lista e a busca preservadas.

@@ -96,7 +96,7 @@ export default function AgendaHome() {
     [profissionais, perfil]
   );
   const profissionalDaFolga = ehProfissional ? (fichaDoUsuario?.id ?? null) : selectedProfissionalId;
-  const { barbearia, configuracao, isLoading: carregandoBarbearia } = useBarbeariaAtual();
+  const { barbearia, configuracao, isErrorBarbearia, isPausedBarbearia, refetchBarbearia } = useBarbeariaAtual();
   const fusoHorario = barbearia?.fuso_horario;
   const fusoDaAgenda = fusoHorario ?? 'America/Sao_Paulo';
   const hoje = diaDaBarbearia(new Date(Date.now()), fusoDaAgenda);
@@ -106,9 +106,13 @@ export default function AgendaHome() {
   );
   const periodoDiario = view === 'calendar' || view === 'list' || view === 'kanban';
 
+  const aguardandoFuso = periodoDiario && !fusoHorario;
+  const falhaNoFuso = aguardandoFuso && isErrorBarbearia;
+  const fusoPausado = aguardandoFuso && isPausedBarbearia;
+
   // Calcular Range de Datas baseado na View
   const dateRange = useMemo(() => {
-    if (periodoDiario && carregandoBarbearia) return {};
+    if (aguardandoFuso) return {};
     switch (view) {
       case 'yearly':
         return { start: startOfYear(currentDate).toISOString(), end: endOfYear(currentDate).toISOString() };
@@ -120,7 +124,7 @@ export default function AgendaHome() {
         const periodo = periodoDoDiaDaBarbearia(format(currentDate, 'yyyy-MM-dd'), fusoDaAgenda);
         return { start: periodo?.inicio, end: periodo?.fim };
     }
-  }, [view, currentDate, fusoDaAgenda, periodoDiario, carregandoBarbearia]);
+  }, [view, currentDate, fusoDaAgenda, aguardandoFuso]);
 
   // Buscar Agendamentos Centralizado
   const {
@@ -140,7 +144,7 @@ export default function AgendaHome() {
     isExcluindo,
   } = useAgendamentos(barbeariaId, dateRange.start, dateRange.end, periodoDiario);
 
-  const carregandoAgenda = isLoading || (periodoDiario && carregandoBarbearia);
+  const carregandoAgenda = isLoading || aguardandoFuso;
 
   const handlePrevDate = () => {
     switch (view) {
@@ -308,6 +312,7 @@ export default function AgendaHome() {
                 setCurrentDate(dia ? parseISO(dia) : new Date());
               }}
               title="Voltar para Hoje"
+              disabled={aguardandoFuso}
             >
               <CalendarIcon size={16} className="mr-2 text-muted-foreground" />
               <span className="capitalize">
@@ -471,19 +476,21 @@ export default function AgendaHome() {
       <div className="flex flex-1 overflow-hidden">
         {/* Main View Area */}
         <div className="flex-1 overflow-hidden bg-card border rounded-lg flex flex-col shadow-sm">
-          {isPaused ? (
+          {isPaused || fusoPausado ? (
             <div role="status" className="flex-1 flex flex-col items-center justify-center text-center p-8">
               <p className="font-semibold">Aguardando conexão</p>
               <p className="text-sm text-muted-foreground mt-1">
                 A consulta da agenda será retomada quando a conexão voltar.
               </p>
             </div>
-          ) : isError ? (
+          ) : isError || falhaNoFuso ? (
             <div className="flex-1 flex flex-col items-center justify-center text-center p-8">
               <div role="alert">
-                <h2 className="font-semibold">Não foi possível carregar a agenda</h2>
+                <h2 className="font-semibold">{falhaNoFuso ? 'Não foi possível consultar o fuso da barbearia' : 'Não foi possível carregar a agenda'}</h2>
                 <p className="text-sm text-muted-foreground mt-1">
-                  A consulta falhou. Tente carregar novamente os agendamentos do período selecionado.
+                  {falhaNoFuso
+                    ? 'Tente novamente para carregar os agendamentos no horário local da barbearia.'
+                    : 'A consulta falhou. Tente carregar novamente os agendamentos do período selecionado.'}
                 </p>
               </div>
               <Button
@@ -491,7 +498,7 @@ export default function AgendaHome() {
                 variant="outline"
                 className="mt-4"
                 disabled={isFetching}
-                onClick={() => void refetch()}
+                onClick={() => void (falhaNoFuso ? refetchBarbearia() : refetch())}
               >
                 {isFetching ? 'Carregando agenda…' : 'Tentar de novo'}
               </Button>
