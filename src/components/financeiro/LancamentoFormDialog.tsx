@@ -1,3 +1,6 @@
+import { TZDate, tz } from '@date-fns/tz';
+import { parseISO } from 'date-fns';
+import { useFusoDaBarbearia } from '@/hooks/useBarbeariaAtual';
 import { useEffect, useMemo } from 'react';
 import { useForm, useWatch } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
@@ -55,12 +58,19 @@ interface LancamentoFormDialogProps {
   profissionalFixo?: string | null;
 }
 
+function paraLancamento(dia: string, fuso: string, original?: string | null) {
+  const referencia = original ? new TZDate(original, fuso) : TZDate.tz(fuso);
+  if (original && format(referencia, 'yyyy-MM-dd') === dia) return original;
+  return parseISO(`${dia}T${format(referencia, 'HH:mm:ss')}`, { in: tz(fuso) }).toISOString();
+}
+
 export function LancamentoFormDialog({
   open,
   onOpenChange,
   lancamentoAEditar,
   profissionalFixo = null,
 }: LancamentoFormDialogProps) {
+  const fuso = useFusoDaBarbearia();
   const { barbeariaId, user } = useAuth();
   const { criarLancamento, isCriando, atualizarLancamento, isAtualizando } = useFinanceiro(barbeariaId);
   const editando = !!lancamentoAEditar;
@@ -72,7 +82,7 @@ export function LancamentoFormDialog({
       tipo: 'entrada',
       categoria: profissionalFixo ? 'venda_produto' : 'atendimento',
       valor: 0,
-      data: format(new Date(), 'yyyy-MM-dd'),
+      data: format(TZDate.tz(fuso), 'yyyy-MM-dd'),
       forma_pagamento: 'dinheiro',
       profissional_id: SEM_PROFISSIONAL,
       descricao: '',
@@ -97,11 +107,9 @@ export function LancamentoFormDialog({
         tipo: lancamentoAEditar.tipo,
         categoria: lancamentoAEditar.categoria,
         valor: Number(lancamentoAEditar.valor),
-        // `yyyy-MM-dd` do date-fns usa o fuso LOCAL. Usar toISOString().slice(0,10)
-        // aqui devolveria o dia anterior para qualquer hora antes das 03:00 em BRT.
         data: lancamentoAEditar.data_lancamento
-          ? format(new Date(lancamentoAEditar.data_lancamento), 'yyyy-MM-dd')
-          : format(new Date(), 'yyyy-MM-dd'),
+          ? format(new TZDate(lancamentoAEditar.data_lancamento, fuso), 'yyyy-MM-dd')
+          : format(TZDate.tz(fuso), 'yyyy-MM-dd'),
         forma_pagamento: lancamentoAEditar.forma_pagamento ?? SEM_FORMA,
         profissional_id: lancamentoAEditar.profissional_id ?? SEM_PROFISSIONAL,
         descricao: lancamentoAEditar.descricao ?? '',
@@ -113,12 +121,12 @@ export function LancamentoFormDialog({
       tipo: 'entrada',
       categoria: 'atendimento',
       valor: 0,
-      data: format(new Date(), 'yyyy-MM-dd'),
+      data: format(TZDate.tz(fuso), 'yyyy-MM-dd'),
       forma_pagamento: 'dinheiro',
       profissional_id: profissionalFixo ?? SEM_PROFISSIONAL,
       descricao: '',
     });
-  }, [open, form, lancamentoAEditar, profissionalFixo]);
+  }, [open, form, lancamentoAEditar, profissionalFixo, fuso]);
 
   // Trocar de tipo pode deixar a categoria incoerente (ex.: "aluguel" como entrada)
   useEffect(() => {
@@ -149,7 +157,7 @@ export function LancamentoFormDialog({
       categoria: values.categoria,
       valor: values.valor,
       // O input date entrega apenas o dia; preserva-se a hora atual do registro
-      data_lancamento: new Date(`${values.data}T${format(new Date(), 'HH:mm:ss')}`).toISOString(),
+      data_lancamento: paraLancamento(values.data, fuso, lancamentoAEditar?.data_lancamento),
       forma_pagamento: values.forma_pagamento === SEM_FORMA ? null : values.forma_pagamento,
       profissional_id: values.profissional_id === SEM_PROFISSIONAL ? null : values.profissional_id || null,
       descricao: values.descricao?.trim() || null,

@@ -1,3 +1,4 @@
+import { useFusoDaBarbearia } from '@/hooks/useBarbeariaAtual';
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
 import { profissionaisService } from '@/services/profissionais.service';
 import type { Database } from '@/types/database.types';
@@ -8,11 +9,12 @@ export function useProfissionais(
   barbeariaId: string | null | undefined,
   options?: { status?: 'ativo' | 'inativo' | 'todos', busca?: string, page?: number, limit?: number }
 ) {
+  const fuso = useFusoDaBarbearia();
   const queryClient = useQueryClient();
 
   const query = useQuery({
-    queryKey: ['profissionais', barbeariaId, options],
-    queryFn: () => barbeariaId ? profissionaisService.listarProfissionais(barbeariaId, options as any) : Promise.resolve({ profissionais: [], count: 0 }),
+    queryKey: ['profissionais', barbeariaId, options, fuso],
+    queryFn: () => barbeariaId ? profissionaisService.listarProfissionais(barbeariaId, fuso, options as any) : Promise.resolve({ profissionais: [], count: 0 }),
     enabled: !!barbeariaId,
   });
 

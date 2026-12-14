@@ -1,3 +1,4 @@
+import { TZDate } from '@date-fns/tz';
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { Link, useLocation, useNavigate, useParams, useSearchParams } from 'react-router-dom';
 import { addDays, format, isSameDay, startOfDay } from 'date-fns';
@@ -48,7 +49,11 @@ function FormularioDeReserva({ slug }: { slug: string | undefined }) {
   // `null` significa "ainda não escolhi". O profissional efetivo pode vir da
   // URL do "Repetir" — ver `profissionalEfetivo` abaixo.
   const [profissionalId, setProfissionalId] = useState<string | null>(retomada?.profissionalId ?? null);
-  const [dia, setDia] = useState<Date>(() => startOfDay(Math.max(retomada?.horario ?? 0, Date.now())));
+  const fuso = perfil?.barbearia.fuso_horario;
+  const [diaSelecionado, setDia] = useState<Date | null>(null);
+  const dia = useMemo(() => diaSelecionado ?? startOfDay(
+    new TZDate(Math.max(retomada?.horario ?? 0, new Date().getTime()), fuso ?? 'UTC')
+  ), [diaSelecionado, retomada, fuso]);
   const [horario, setHorario] = useState<Date | null>(null);
   const [observacoes, setObservacoes] = useState('');
   const [passo, setPasso] = useState<Passo>(retomada ? 'horario' : 'servicos');
@@ -128,7 +133,7 @@ function FormularioDeReserva({ slug }: { slug: string | undefined }) {
   const ocupacao = useQuery({
     queryKey: ['ocupacao_publica', profissionalEfetivo, dia.toISOString()],
     queryFn: () => agendamentoPublicoService.obterOcupacao(profissionalEfetivo!, dia),
-    enabled: !!selecaoValida,
+    enabled: !!fuso && !!selecaoValida,
     refetchOnMount: retomada ? 'always' : undefined,
   });
 
@@ -273,7 +278,8 @@ function FormularioDeReserva({ slug }: { slug: string | undefined }) {
     );
   }
 
-  const dias = Array.from({ length: DIAS_OFERECIDOS }, (_, i) => addDays(startOfDay(new Date()), i));
+  if (!fuso) return <p role="alert">Não foi possível consultar o fuso da barbearia. Recarregue a página.</p>;
+  const dias = Array.from({ length: DIAS_OFERECIDOS }, (_, i) => addDays(startOfDay(TZDate.tz(fuso)), i));
 
   return (
     <div className="min-h-screen bg-background">
@@ -403,6 +409,7 @@ function FormularioDeReserva({ slug }: { slug: string | undefined }) {
             <h2 ref={passo === 'horario' ? destinoDoFoco : undefined} tabIndex={-1} className="mb-3 flex scroll-mt-20 items-center gap-2 text-sm font-medium text-muted-foreground">
               <Clock className="h-4 w-4" aria-hidden="true" /> 3. Quando
             </h2>
+            <p className="mb-2 text-sm text-muted-foreground">Horários no fuso da barbearia ({fuso}).</p>
 
             <div className="flex gap-2 overflow-x-auto pb-2">
               {dias.map((d) => {

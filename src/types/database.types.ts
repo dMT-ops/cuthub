@@ -665,6 +665,7 @@ isOneToOne: false
           Views: {
             "barbearia_publica": {
                   Row: {
+                    "fuso_horario": string | null,
                     "banner_url": string | null,"cidade": string | null,"cor_primaria": string | null,"descricao": string | null,"estado": string | null,"id": string | null,"logo_url": string | null,"nome": string | null,"perfil_completude": number | null,"slug": string | null
                   }
                   Relationships: [
@@ -672,6 +673,7 @@ isOneToOne: false
                   ]
                 },"meus_agendamentos": {
                   Row: {
+                    "fuso_horario": string | null,
                     "barbearia_id": string | null,"barbearia_nome": string | null,"barbearia_slug": string | null,"criado_em": string | null,"data_hora": string | null,"data_hora_fim": string | null,"id": string | null,"profissional_id": string | null,"profissional_nome": string | null,"status": Database["public"]['Enums']["status_agendamento"] | null
                   }
                   Relationships: [
@@ -741,6 +743,7 @@ isOneToOne: false
                   ]
                 },"promocao_publica": {
                   Row: {
+                    "fuso_horario": string | null,
                     "barbearia_id": string | null,"data_fim": string | null,"data_inicio": string | null,"desconto_percentual": number | null,"descricao": string | null,"id": string | null,"regras": string | null,"titulo": string | null
                   }
                   Relationships: [

@@ -1,3 +1,6 @@
+import { useMatch } from 'react-router-dom';
+import { useBarbeariaAtual } from '@/hooks/useBarbeariaAtual';
+import { Button } from '@/components/ui/button';
 import { useEffect } from 'react';
 import { Outlet } from 'react-router-dom';
 import { Sidebar } from '@/components/layout/Sidebar';
@@ -8,6 +11,8 @@ import { TituloDaAba } from '@/components/tema/TituloDaAba';
 import { registrarAreaAtual } from '@/lib/auth/areaAtual';
 
 export default function DashboardLayout() {
+  const { barbearia, isErrorBarbearia, refetchBarbearia } = useBarbeariaAtual();
+  const agenda = useMatch('/dashboard/agenda');
   const sidebarState = useSidebarState();
 
   // O chapéu desta aba é o de trabalho. Ver `areaAtual.ts`.
@@ -45,7 +50,14 @@ export default function DashboardLayout() {
         </header>
 
         <main className="flex-1 overflow-y-auto bg-background p-4 md:p-8">
-          <Outlet />
+          {agenda || barbearia?.fuso_horario ? (
+            <Outlet key={agenda ? "agenda" : barbearia?.id} />
+          ) : isErrorBarbearia ? (
+            <div role="alert">
+              <p>Não foi possível consultar o fuso da barbearia.</p>
+              <Button onClick={() => void refetchBarbearia()}>Tentar de novo</Button>
+            </div>
+          ) : <p role="status">Carregando barbearia…</p>}
         </main>
       </div>
     </div>

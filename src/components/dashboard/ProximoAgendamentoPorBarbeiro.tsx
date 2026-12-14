@@ -1,3 +1,4 @@
+import { TZDate } from '@date-fns/tz';
 import { useMemo, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { format } from 'date-fns';
@@ -128,7 +129,7 @@ export function ProximoAgendamentoPorBarbeiro() {
                   <p className="truncate text-sm text-muted-foreground">{resumo.nomes}</p>
                   <p className="flex items-center gap-1 text-xs text-muted-foreground">
                     <Clock className="h-3 w-3" />
-                    {format(new Date(agendamento.data_hora), "dd/MM 'às' HH:mm")}
+                    {format(new TZDate(agendamento.data_hora, barbearia?.fuso_horario ?? 'America/Sao_Paulo'), "dd/MM 'às' HH:mm")}
                     <span className="mx-1">·</span>
                     {formatarMoeda(resumo.precoTotal)}
                   </p>

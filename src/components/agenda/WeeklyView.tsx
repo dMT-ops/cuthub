@@ -1,4 +1,5 @@
-import { format, parseISO, setHours, setMinutes, differenceInMinutes, startOfWeek, addDays, isSameDay, isToday } from 'date-fns';
+import { TZDate } from '@date-fns/tz';
+import { format, startOfWeek, addDays, isSameDay, isToday } from 'date-fns';
 import { ptBR } from 'date-fns/locale';
 import { cn } from '@/lib/utils';
 import { CLASSES_STATUS, resumirAgendamento } from '@/lib/agendamento';
@@ -8,7 +9,7 @@ import type { Database } from '@/types/database.types';
 type ConfiguracaoBarbearia = Database['public']['Tables']['configuracao_barbearia']['Row'];
 
 interface WeeklyViewProps {
-  currentDate: Date;
+  currentDate: TZDate;
   onAppointmentClick: (id: string) => void;
   agendamentos: AgendamentoComDetalhes[];
   configuracao?: ConfiguracaoBarbearia | null;
@@ -18,14 +19,17 @@ interface WeeklyViewProps {
 const PIXELS_PER_MINUTE = 0.9;
 
 export default function WeeklyView({ currentDate, onAppointmentClick, agendamentos, configuracao }: WeeklyViewProps) {
-  // Calcula os dias da semana (começando no domingo = 0)
+  const fuso = currentDate.timeZone!;
   const weekStart = startOfWeek(currentDate, { weekStartsOn: 1 }); // 1 = Segunda
   const weekDays = Array.from({ length: 7 }).map((_, i) => addDays(weekStart, i));
 
   // Horários configuráveis
-  const START_HOUR = configuracao?.horario_abertura ? parseInt(configuracao.horario_abertura.split(':')[0], 10) : 8;
-  const END_HOUR = configuracao?.horario_fechamento ? parseInt(configuracao.horario_fechamento.split(':')[0], 10) : 20;
+  const abertura = configuracao?.horario_abertura ? parseInt(configuracao.horario_abertura.split(':')[0], 10) : 8;
+  const fechamento = configuracao?.horario_fechamento ? parseInt(configuracao.horario_fechamento.split(':')[0], 10) : 20;
   
+  const horarios = agendamentos.map(a => new TZDate(a.data_hora, fuso).getHours());
+  const START_HOUR = Math.min(abertura, ...horarios);
+  const END_HOUR = Math.max(fechamento, ...horarios);
   const hours = Array.from({ length: Math.max(1, END_HOUR - START_HOUR + 1) }).map((_, i) => START_HOUR + i);
 
   return (
@@ -84,14 +88,13 @@ export default function WeeklyView({ currentDate, onAppointmentClick, agendament
 
             {/* Conteúdo de cada dia */}
             {weekDays.map((day) => {
-              const dayAppointments = agendamentos.filter(ag => isSameDay(parseISO(ag.data_hora), day));
+              const dayAppointments = agendamentos.filter(ag => isSameDay(day, ag.data_hora));
 
               return (
                 <div key={day.toString()} className="relative" style={{ height: `${hours.length * 60 * PIXELS_PER_MINUTE}px` }}>
                   {dayAppointments.map(agendamento => {
-                    const data = parseISO(agendamento.data_hora);
-                    const baseDate = setMinutes(setHours(data, START_HOUR), 0);
-                    const diffMinutes = differenceInMinutes(data, baseDate);
+                    const data = new TZDate(agendamento.data_hora, fuso);
+                    const diffMinutes = (data.getHours() - START_HOUR) * 60 + data.getMinutes();
                     
                     const { nomes, duracaoMinutos } = resumirAgendamento(agendamento);
 
@@ -109,7 +112,7 @@ export default function WeeklyView({ currentDate, onAppointmentClick, agendament
                         }}
                         onClick={() => onAppointmentClick(agendamento.id)}
                       >
-                        <div className="font-semibold truncate">{agendamento.cliente?.nome || 'Anônimo'}</div>
+                        <div className="font-semibold truncate">{format(data, 'HH:mm')} · {agendamento.cliente?.nome || 'Anônimo'}</div>
                         <div className="truncate opacity-80 hidden sm:block">{nomes}</div>
                       </div>
                     );

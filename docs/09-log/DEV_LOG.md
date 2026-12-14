@@ -196,3 +196,6 @@ erros, 13 warnings) · build ✅ · migrations 32/32 sem drift · 3 jobs no `pg_
 
 - O [PR #12](https://github.com/dMT-ops/cuthub/pull/12) integrou o fuso das visões diárias. O teste da meia-noite passou após o merge em UTC e São Paulo.
 - A Agenda ganhou nova tentativa para a consulta do fuso. No Supabase local, a simulação de falha em uma barbearia em Manaus confirmou a recuperação do atendimento das 23h30 com a data, a lista e a busca preservadas.
+- O [PR #13](https://github.com/dMT-ops/cuthub/pull/13) integrou a recuperação do fuso da Agenda.
+- Revisão local dos horários por barbearia e migração `00036`. A virada de domingo para segunda em Manaus foi testada junto à mudança de mês e ano. A reserva pública e a conferência financeira foram verificadas com o navegador em UTC. [Estado e dependências de publicação](../00-status/PROJECT_STATUS.md)
+- Na revisão do [PR #14](https://github.com/dMT-ops/cuthub/pull/14), as seis visões da Agenda, a reserva pública e a conferência diária passaram novamente no Supabase local com a `00036`. Passaram 147 testes da aplicação, 17 testes SQL e o build.

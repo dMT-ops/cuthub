@@ -1,3 +1,4 @@
+import { TZDate } from '@date-fns/tz';
 import { format } from 'date-fns';
 import { ptBR } from 'date-fns/locale';
 import { Percent } from 'lucide-react';
@@ -7,6 +8,7 @@ interface CardPromocaoProps {
   descricao?: string | null;
   regras?: string | null;
   desconto: number | null;
+  fusoHorario?: string | null;
   dataFim?: string | null;
   /** Cor da barbearia — o destaque usa a marca dela, não a do CutHub. */
   cor?: string | null;
@@ -20,6 +22,7 @@ export function CardPromocao({
   regras,
   desconto,
   dataFim,
+  fusoHorario,
   cor,
   barbearia,
 }: CardPromocaoProps) {
@@ -54,9 +57,9 @@ export function CardPromocao({
           <h3 className="font-semibold">{titulo}</h3>
           {descricao && <p className="mt-1 text-sm text-muted-foreground">{descricao}</p>}
           {regras && <p className="mt-2 text-xs text-muted-foreground">{regras}</p>}
-          {dataFim && (
+          {dataFim && fusoHorario && (
             <p className="mt-2 text-xs text-muted-foreground">
-              Válida até {format(new Date(dataFim), "d 'de' MMMM", { locale: ptBR })}
+              Válida até {format(new TZDate(dataFim, fusoHorario), "d 'de' MMMM", { locale: ptBR })}
             </p>
           )}
         </div>

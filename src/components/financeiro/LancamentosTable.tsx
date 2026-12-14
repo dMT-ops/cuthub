@@ -1,3 +1,5 @@
+import { TZDate } from '@date-fns/tz';
+import { useFusoDaBarbearia } from '@/hooks/useBarbeariaAtual';
 import { useState } from 'react';
 import { format } from 'date-fns';
 import { ArrowDownCircle, ArrowUpCircle, MoreHorizontal, Pencil, Trash2, Wallet } from 'lucide-react';
@@ -50,6 +52,7 @@ export function LancamentosTable({
   onEditar,
   somenteLeitura,
 }: LancamentosTableProps) {
+  const fuso = useFusoDaBarbearia();
   const { barbeariaId, podeOperar, motivoBloqueio } = useAuth();
   const { excluirLancamento, isExcluindo } = useFinanceiro(barbeariaId);
   const [aExcluir, setAExcluir] = useState<LancamentoComDetalhes | null>(null);
@@ -109,7 +112,7 @@ export function LancamentosTable({
               <TableRow key={lancamento.id}>
                 <TableCell className="font-medium">
                   {lancamento.data_lancamento
-                    ? format(new Date(lancamento.data_lancamento), 'dd/MM/yyyy')
+                    ? format(new TZDate(lancamento.data_lancamento, fuso), 'dd/MM/yyyy')
                     : '—'}
                 </TableCell>
                 <TableCell>

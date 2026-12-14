@@ -1,3 +1,4 @@
+import { tz, type TZDate } from '@date-fns/tz';
 import { useMemo } from 'react';
 import { 
   startOfMonth, 
@@ -13,7 +14,7 @@ import { cn } from '@/lib/utils';
 import type { AgendamentoComDetalhes } from '@/services/agendamentos.service';
 
 interface MonthlyViewProps {
-  currentDate: Date;
+  currentDate: TZDate;
   onDateClick: (date: Date) => void;
   agendamentos: AgendamentoComDetalhes[];
 }
@@ -30,17 +31,18 @@ export default function MonthlyView({ currentDate, onDateClick, agendamentos }: 
   const days = eachDayOfInterval({ start: startDate, end: endDate });
   const weekDays = ['Dom', 'Seg', 'Ter', 'Qua', 'Qui', 'Sex', 'Sáb'];
 
+  const fuso = currentDate.timeZone!;
   const counts = useMemo(() => {
     const newCounts: Record<string, number> = {};
     agendamentos.forEach((ag) => {
       // consideramos todos, ou só os não cancelados?
       if (ag.status !== 'cancelado') {
-        const dStr = ag.data_hora.split('T')[0];
+        const dStr = format(ag.data_hora, 'yyyy-MM-dd', { in: tz(fuso) });
         newCounts[dStr] = (newCounts[dStr] || 0) + 1;
       }
     });
     return newCounts;
-  }, [agendamentos]);
+  }, [agendamentos, fuso]);
 
   /**
    * Referência de volume do mês: média e limiar de "dia cheio".

@@ -1,6 +1,8 @@
+import { TZDate } from '@date-fns/tz';
+import { useFusoDaBarbearia } from '@/hooks/useBarbeariaAtual';
 import { useMemo } from 'react';
 import { useQuery } from '@tanstack/react-query';
-import { endOfDay } from 'date-fns';
+import { addDays, startOfDay } from 'date-fns';
 import { dashboardService } from '@/services/dashboard.service';
 import type { PontoFaturamento } from '@/services/dashboard.service';
 import { agendamentosService } from '@/services/agendamentos.service';
@@ -16,28 +18,29 @@ const LIMITE_PROXIMOS = 5;
 const FATURAMENTO_VAZIO: PontoFaturamento[] = [];
 
 export function useDashboard(barbeariaId: string | null | undefined) {
+  const fuso = useFusoDaBarbearia();
   // Congela o instante da montagem: sem isso, cada render geraria uma queryKey nova
   const janela = useMemo(() => {
-    const agora = new Date();
-    return { agora: agora.toISOString(), fimDoDia: endOfDay(agora).toISOString() };
-  }, []);
+    const agora = TZDate.tz(fuso);
+    return { agora: agora.toISOString(), fimDoDia: startOfDay(addDays(agora, 1)).toISOString() };
+  }, [fuso]);
 
   const indicadores = useQuery({
-    queryKey: ['dashboard_indicadores', barbeariaId],
-    queryFn: () => dashboardService.obterIndicadores(barbeariaId!),
+    queryKey: ['dashboard_indicadores', barbeariaId, fuso],
+    queryFn: () => dashboardService.obterIndicadores(barbeariaId!, fuso),
     enabled: !!barbeariaId,
   });
 
   const faturamento = useQuery({
-    queryKey: ['dashboard_faturamento', barbeariaId, DIAS_NO_GRAFICO],
-    queryFn: () => dashboardService.obterFaturamentoDiario(barbeariaId!, DIAS_NO_GRAFICO),
+    queryKey: ['dashboard_faturamento', barbeariaId, DIAS_NO_GRAFICO, fuso],
+    queryFn: () => dashboardService.obterFaturamentoDiario(barbeariaId!, DIAS_NO_GRAFICO, fuso),
     enabled: !!barbeariaId,
   });
 
   // Reaproveita a mesma consulta da Agenda, com os joins de cliente, profissional e serviços
   const proximos = useQuery({
     queryKey: ['dashboard_proximos', barbeariaId, janela.agora],
-    queryFn: () => agendamentosService.listarPorPeriodo(barbeariaId!, janela.agora, janela.fimDoDia),
+    queryFn: () => agendamentosService.listarPorPeriodo(barbeariaId!, janela.agora, janela.fimDoDia, true),
     enabled: !!barbeariaId,
   });
 

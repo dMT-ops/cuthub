@@ -101,7 +101,7 @@ export const escalaService = {
    * a lista é curta por natureza — uma view nova só para juntá-las seria mais
    * schema para manter do que benefício.
    */
-  async listarRequisicoesPendentes(barbeariaId: string): Promise<RequisicaoPendente[]> {
+  async listarRequisicoesPendentes(barbeariaId: string, fuso: string): Promise<RequisicaoPendente[]> {
     const [bloqueiosRes, horariosRes] = await Promise.all([
       supabase
         .from('bloqueio')
@@ -123,6 +123,7 @@ export const escalaService = {
     if (horariosRes.error) throw new Error(`Falha ao listar horários pendentes: ${horariosRes.error.message}`);
 
     const formatador = new Intl.DateTimeFormat('pt-BR', {
+      timeZone: fuso,
       day: '2-digit',
       month: '2-digit',
       hour: '2-digit',

@@ -1,3 +1,5 @@
+import { tz } from '@date-fns/tz';
+import { useFusoDaBarbearia } from '@/hooks/useBarbeariaAtual';
 import { useEffect, useMemo, useState } from 'react';
 import { useForm, useWatch } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
@@ -45,6 +47,7 @@ interface NewAppointmentModalProps {
 }
 
 export function NewAppointmentModal({ open, onOpenChange, selectedDate }: NewAppointmentModalProps) {
+  const fuso = useFusoDaBarbearia();
   const { barbeariaId } = useAuth();
 
   const [buscaCliente, setBuscaCliente] = useState('');
@@ -111,9 +114,9 @@ export function NewAppointmentModal({ open, onOpenChange, selectedDate }: NewApp
   // O input de data pode ficar vazio ou incompleto enquanto o usuário digita
   const diaEscolhido = useMemo(() => {
     if (!dataSelecionada) return null;
-    const parsed = parseISO(dataSelecionada);
+    const parsed = parseISO(dataSelecionada, { in: tz(fuso) });
     return isValid(parsed) ? parsed : null;
-  }, [dataSelecionada]);
+  }, [dataSelecionada, fuso]);
 
   const {
     horarios,
@@ -338,7 +341,7 @@ export function NewAppointmentModal({ open, onOpenChange, selectedDate }: NewApp
               name="horario"
               render={({ field }) => (
                 <FormItem>
-                  <FormLabel>Horário</FormLabel>
+                  <FormLabel>Horário ({fuso})</FormLabel>
                   <Select
                     onValueChange={field.onChange}
                     value={field.value}

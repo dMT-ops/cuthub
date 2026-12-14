@@ -1,3 +1,6 @@
+import { TZDate, tz } from '@date-fns/tz';
+import { parseISO } from 'date-fns';
+import { useFusoDaBarbearia } from '@/hooks/useBarbeariaAtual';
 import { useMemo, useState } from 'react';
 import { format } from 'date-fns';
 import { CalendarOff, Clock3, Loader2, Trash2, X } from 'lucide-react';
@@ -38,6 +41,7 @@ export function FolgasDialog({
   profissionalId,
   profissionalNome,
 }: FolgasDialogProps) {
+  const fuso = useFusoDaBarbearia();
   const { barbeariaId, perfil, tipo } = useAuth();
   const ehProfissional = tipo === 'profissional';
   const { folgas, isLoading, criarFolga, isCriando, cancelarFolga } =
@@ -51,7 +55,7 @@ export function FolgasDialog({
 
   const podeEnviar = useMemo(() => {
     if (!inicio || !fim) return false;
-    return new Date(fim) > new Date(inicio);
+    return fim > inicio;
   }, [inicio, fim]);
 
   const enviar = async () => {
@@ -67,8 +71,8 @@ export function FolgasDialog({
       await criarFolga({
         barbeariaId,
         profissionalId,
-        inicio: new Date(inicio).toISOString(),
-        fim: new Date(fim).toISOString(),
+        inicio: parseISO(inicio, { in: tz(fuso) }).toISOString(),
+        fim: parseISO(fim, { in: tz(fuso) }).toISOString(),
         motivo: motivo.trim() || null,
         comoSolicitacao: ehProfissional,
         solicitadoPor: perfil?.id ?? null,
@@ -161,8 +165,8 @@ export function FolgasDialog({
                 <li key={folga.id} className="flex items-center justify-between gap-3 py-2">
                   <div className="min-w-0">
                     <p className="truncate text-sm font-medium">
-                      {format(new Date(folga.data_hora_inicio), 'dd/MM HH:mm')} —{' '}
-                      {format(new Date(folga.data_hora_fim), 'dd/MM HH:mm')}
+                      {format(new TZDate(folga.data_hora_inicio, fuso), 'dd/MM HH:mm')} —{' '}
+                      {format(new TZDate(folga.data_hora_fim, fuso), 'dd/MM HH:mm')}
                     </p>
                     <p className="text-xs text-muted-foreground">
                       {folga.motivo || 'Sem motivo informado'}

@@ -33,13 +33,21 @@ Se você já fechou ou recarregou a página, confira **Meus agendamentos** antes
 
 ### Consultar o dia da barbearia
 
-Nas visões **Dia**, **Lista** e **Kanban**, cada atendimento aparece na data e no horário de início no fuso cadastrado da barbearia. Para voltar ao dia atual da barbearia, clique na data entre as setas da Agenda (**Hoje**).
+Nas visões **Dia**, **Lista**, **Kanban**, **Semana**, **Mês** e **Ano**, cada atendimento aparece na data e no horário de início no fuso cadastrado da barbearia. Para voltar ao dia atual da barbearia, clique na data entre as setas da Agenda (**Hoje**).
 
 Por exemplo, em uma barbearia de São Paulo, um atendimento às 23h30 de terça aparece na terça, mesmo que o navegador em UTC já marque quarta-feira. Ao avançar um dia, você encontra o atendimento das 00h30 de quarta.
 
+A semana começa na segunda-feira. Em Manaus, um atendimento às 23h30 de domingo entra na semana que termina, mesmo quando em UTC já é segunda-feira. O horário de 00h30 de segunda pertence à semana seguinte.
+
+### Como o CutHub interpreta datas e horários
+
+- A reserva pública, a retomada após login, a agenda do balcão, a remarcação e as folgas usam o fuso cadastrado em `barbearia.fuso_horario`. Em **Meus agendamentos**, cada reserva usa o fuso da sua barbearia.
+- A vigência das promoções, os históricos de clientes e profissionais, os indicadores, a conferência diária, os lançamentos, as comissões e as despesas recorrentes seguem o calendário da loja. Uma data de nascimento permanece uma data civil.
+- Os períodos incluem o início e excluem o início do período seguinte. O banco recebe instantes com deslocamento explícito. Para indicadores globais e auditoria da plataforma, a referência é São Paulo, como nos alertas administrativos.
+
 ### Recarregar a Agenda após uma falha
 
-Se aparecer **Não foi possível consultar o fuso da barbearia**, clique em **Tentar de novo** para recuperar a configuração. A Agenda mantém a data selecionada, a visualização e os filtros. Dia, Lista e Kanban aguardam o fuso cadastrado antes de consultar os atendimentos.
+Se aparecer **Não foi possível consultar o fuso da barbearia**, clique em **Tentar de novo** para recuperar a configuração. A Agenda mantém a data selecionada, a visualização e os filtros. Todas as visões da Agenda aguardam o fuso cadastrado antes de consultar os atendimentos.
 
 Se aparecer **Não foi possível carregar a agenda**, clique em **Tentar de novo**. A Agenda repete a consulta do período selecionado e mantém a visualização, a busca por cliente e o filtro de profissional. Enquanto os dados estiverem indisponíveis, os totais ficam ocultos.
 
@@ -102,6 +110,8 @@ As contas abaixo usam a senha `senha123` no Supabase local.
 ## Validação
 
 A recuperação de reservas depende da migração [`00034`](supabase/migrations/00034_reserva_publica_idempotente.sql). Ela grava a reserva e o resultado da tentativa na mesma transação, restringe a consulta à conta que iniciou a tentativa e devolve o mesmo resultado para reenvios com a mesma chave. Em qualquer ambiente que receba a mudança, aplique a migração antes de disponibilizar o frontend que usa as novas funções.
+
+Antes de publicar a versão com fusos por loja, aplique a migração [`00036`](supabase/migrations/00036_fuso_nas_visoes_publicas.sql) após a `00035`. Ela acrescenta `fuso_horario` às visões `barbearia_publica`, `promocao_publica` e `meus_agendamentos`. Os filtros de visibilidade e os instantes já gravados são preservados.
 
 A revisão de preço e duração depende da migração [`00035`](supabase/migrations/00035_revisao_preco_duracao_reserva.sql). Ela usa o registro de tentativas da `00034` e valida a oferta na mesma transação que grava a reserva. Em um ambiente novo, aplique as duas em ordem antes de disponibilizar o frontend atualizado.
 

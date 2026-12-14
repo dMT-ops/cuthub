@@ -1,3 +1,5 @@
+import { TZDate } from '@date-fns/tz';
+import { useFusoDaBarbearia } from '@/hooks/useBarbeariaAtual';
 import { Suspense, lazy } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import { format } from 'date-fns';
@@ -21,6 +23,7 @@ const FaturamentoChart = lazy(() =>
 );
 
 export default function DashboardHome() {
+  const fuso = useFusoDaBarbearia();
   const { barbeariaId } = useAuth();
   const navigate = useNavigate();
   const {
@@ -50,7 +53,7 @@ export default function DashboardHome() {
   const variacao = calcularVariacao(indicadores?.faturamentoHoje, indicadores?.faturamentoOntem);
 
   const nomeDaBarbearia = barbearia?.nome;
-  const resumoDoDia = format(new Date(), "EEEE, d 'de' MMMM", { locale: ptBR });
+  const resumoDoDia = format(TZDate.tz(fuso), "EEEE, d 'de' MMMM", { locale: ptBR });
 
   return (
     <div className="space-y-6">
@@ -169,7 +172,7 @@ export default function DashboardHome() {
                           {agendamento.cliente?.nome ?? 'Cliente não informado'}
                         </p>
                         <p className="truncate text-sm text-muted-foreground">
-                          {nomes} — {format(new Date(agendamento.data_hora), 'HH:mm')}
+                          {nomes} — {format(new TZDate(agendamento.data_hora, fuso), 'HH:mm')}
                         </p>
                       </div>
                       <div className="ml-auto whitespace-nowrap font-medium">

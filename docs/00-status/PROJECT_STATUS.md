@@ -2,7 +2,15 @@
 
 - **Revisão documental:** 2026-12-14
 - **Branch padrão:** `feat/fase-implantacao`
-- **Revisão de código de referência:** [`86319eb`](https://github.com/dMT-ops/cuthub/commit/86319ebca5f15576aadff2e582b4a6144be1ead4)
+- **Revisão de código de referência:** [`083c8f4`](https://github.com/dMT-ops/cuthub/commit/083c8f40c7a9f44dadb62c8afa66ef2fff08ef24)
+
+## Alinhamento de fusos
+
+O [PR #14](https://github.com/dMT-ops/cuthub/pull/14) reúne o alinhamento de fusos. A migração `00036` fornece o fuso no catálogo, nas promoções e nas reservas do cliente. A Agenda semanal, mensal e anual usa o mesmo cálculo de limites das visões diárias. A revisão inclui também o balcão, as folgas, o Dashboard, os históricos, as promoções e o Financeiro. [Regras de data e hora](../../README.md#como-o-cuthub-interpreta-datas-e-horários)
+
+No Chromium em UTC e Manaus, a Agenda separou domingo, 31/12/2028 às 23h30, de segunda, 01/01/2029 às 00h30, nas viradas de semana, mês e ano. No navegador em UTC também foram validadas a revisão da oferta na reserva pública e a conferência diária do caixa com dados fictícios.
+
+Na revisão do PR, as seis visões da Agenda, a reserva pública e a conferência diária foram verificadas novamente com o Supabase local na `00036`. Passaram 147 testes da aplicação, 17 testes SQL e o build. O lint registrou 13 avisos e zero erros. Os demais fluxos alterados seguem sem validação individual no navegador.
 
 ## Entregas recentes
 
@@ -36,11 +44,11 @@ SQL dessa revisão e o build.
 
 ## Ponto de pausa e publicação
 
-O ambiente de desenvolvimento local está na migração `00035`. A situação
-das migrações `00033` a `00035` em produção permanece sem verificação. Ao retomar
+O ambiente de desenvolvimento local está na migração `00036`. A situação
+das migrações `00033` a `00036` em produção permanece sem verificação. Ao retomar
 a publicação, confira o histórico do banco de destino e aplique as migrações
 pendentes em ordem. O frontend da reserva pública depende das funções
-introduzidas em `00034` e `00035`. Consulte a [validação local](../../README.md#validação)
+introduzidas em `00034` e `00035` e das visões da `00036`. Consulte a [validação local](../../README.md#validação)
 para repetir os testes antes de publicar.
 
 ## Validações anteriores

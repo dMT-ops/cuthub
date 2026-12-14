@@ -177,7 +177,7 @@ export default function PerfilBarbearia() {
                   descricao={p.descricao}
                   regras={p.regras}
                   desconto={p.desconto_percentual}
-                  dataFim={p.data_fim}
+                  fusoHorario={p.fuso_horario} dataFim={p.data_fim}
                   cor={corDetalhe}
                 />
               ))}

@@ -1,3 +1,5 @@
+import { TZDate } from '@date-fns/tz';
+import { FUSO_PLATAFORMA } from '@/lib/dia-da-barbearia';
 import { useState } from 'react';
 import { format } from 'date-fns';
 import { Ban, ExternalLink, RotateCcw } from 'lucide-react';
@@ -116,7 +118,7 @@ export default function AdminBarbearias() {
                       {b.cidade ? `${b.cidade}${b.estado ? ` — ${b.estado}` : ''}` : '—'}
                     </TableCell>
                     <TableCell className="text-sm text-muted-foreground">
-                      {b.criadoEm ? format(new Date(b.criadoEm), 'dd/MM/yyyy') : '—'}
+                      {b.criadoEm ? format(new TZDate(b.criadoEm, FUSO_PLATAFORMA), 'dd/MM/yyyy') : '—'}
                     </TableCell>
                     <TableCell>
                       <span

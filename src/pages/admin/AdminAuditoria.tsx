@@ -1,3 +1,5 @@
+import { TZDate } from '@date-fns/tz';
+import { FUSO_PLATAFORMA } from '@/lib/dia-da-barbearia';
 import { format } from 'date-fns';
 import { Ban, RotateCcw, ScrollText } from 'lucide-react';
 
@@ -77,7 +79,7 @@ export default function AdminAuditoria() {
                     )}
                   </p>
                   <p className="text-xs text-muted-foreground">
-                    {format(new Date(registro.criado_em), "dd/MM/yyyy 'às' HH:mm")}
+                    {format(new TZDate(registro.criado_em, FUSO_PLATAFORMA), "dd/MM/yyyy 'às' HH:mm 'BRT'")}
                     {' · por '}
                     {registro.adminEmail ?? 'autor removido'}
                   </p>
