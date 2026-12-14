@@ -10,7 +10,9 @@ O [PR #14](https://github.com/dMT-ops/cuthub/pull/14) reúne o alinhamento de fu
 
 No Chromium em UTC e Manaus, a Agenda separou domingo, 31/12/2028 às 23h30, de segunda, 01/01/2029 às 00h30, nas viradas de semana, mês e ano. No navegador em UTC também foram validadas a revisão da oferta na reserva pública e a conferência diária do caixa com dados fictícios.
 
-Na revisão do PR, as seis visões da Agenda, a reserva pública e a conferência diária foram verificadas novamente com o Supabase local na `00036`. Passaram 147 testes da aplicação, 17 testes SQL e o build. O lint registrou 13 avisos e zero erros. Os demais fluxos alterados seguem sem validação individual no navegador.
+Na revisão do PR, as seis visões da Agenda, a reserva pública e a conferência diária foram verificadas novamente com o Supabase local na `00036`. Passaram 147 testes da aplicação, 17 testes SQL e o build. O lint registrou 13 avisos e zero erros. A rodada complementar no Chromium em UTC usou uma barbearia em Manaus. Foram verificados o próximo atendimento no Dashboard e seu atalho, a criação no balcão, as folgas e o painel de aprovação, os históricos de clientes e profissionais, as reservas e promoções na área do cliente, a mudança de competência no Financeiro, a edição de lançamentos, as comissões e as despesas recorrentes. Na reserva pública em Manaus, a retomada após login preservou as escolhas e recuperou conflitos de horário durante o login e no envio. O console administrativo foi conferido com a referência de São Paulo na auditoria e no indicador mensal.
+
+A edição de promoções passou a preservar a vigência já gravada quando os campos de início e fim mantêm os horários exibidos. O teste reproduziu a perda de segundos e microssegundos ao editar apenas a descrição e confirmou que a correção preserva o instante original.
 
 ## Entregas recentes
 

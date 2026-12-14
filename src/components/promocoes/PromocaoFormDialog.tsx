@@ -1,5 +1,5 @@
 import { TZDate, tz } from '@date-fns/tz';
-import { parseISO } from 'date-fns';
+import { format, isValid, parseISO } from 'date-fns';
 import { useFusoDaBarbearia } from '@/hooks/useBarbeariaAtual';
 import { useEffect } from 'react';
 import { useForm } from 'react-hook-form';
@@ -28,12 +28,6 @@ const schema = z
     regras: z.string().max(1000, 'Texto muito longo').or(z.literal('')),
     data_inicio: z.string().min(1, 'Informe quando a promoção começa'),
     data_fim: z.string().min(1, 'Informe quando a promoção termina'),
-  })
-  // Espelha o CHECK `promocao_periodo_valido`. Validar aqui evita a ida ao
-  // servidor só para receber a recusa — e diz qual campo corrigir.
-  .refine((v) => v.data_fim > v.data_inicio, {
-    message: 'O término precisa ser depois do início',
-    path: ['data_fim'],
   });
 
 type FormValues = z.infer<typeof schema>;
@@ -41,9 +35,15 @@ type FormValues = z.infer<typeof schema>;
 /** `datetime-local` não aceita ISO com fuso; precisa de `YYYY-MM-DDTHH:mm` local. */
 function paraCampoLocal(iso: string | null | undefined, fuso: string): string {
   if (!iso) return '';
-  const d = new TZDate(iso, fuso);
-  const pad = (n: number) => String(n).padStart(2, '0');
-  return `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}T${pad(d.getHours())}:${pad(d.getMinutes())}`;
+  return format(new TZDate(iso, fuso), "yyyy-MM-dd'T'HH:mm");
+}
+
+function resolverInstante(campo: string, fuso: string, original?: string | null) {
+  if (original && paraCampoLocal(original, fuso) === campo) return original;
+  const data = parseISO(campo, { in: tz(fuso) });
+  return isValid(data) && paraCampoLocal(data.toISOString(), fuso) === campo
+    ? data.toISOString()
+    : null;
 }
 
 const VALORES_PADRAO: FormValues = {
@@ -89,13 +89,27 @@ export function PromocaoFormDialog({ promocao, open, onOpenChange }: PromocaoFor
   }, [promocao, open, form, fuso]);
 
   const onSubmit = async (values: FormValues) => {
+    const inicio = resolverInstante(values.data_inicio, fuso, promocao?.data_inicio);
+    const fim = resolverInstante(values.data_fim, fuso, promocao?.data_fim);
+    if (!inicio || !fim) {
+      form.setError(inicio ? 'data_fim' : 'data_inicio', {
+        message: 'Informe um horário válido no fuso da barbearia',
+      });
+      return;
+    }
+    const alterouVigencia = inicio !== promocao?.data_inicio || fim !== promocao?.data_fim;
+    if (alterouVigencia && Date.parse(fim) <= Date.parse(inicio)) {
+      form.setError('data_fim', { message: 'O término precisa ser depois do início' });
+      return;
+    }
+
     const payload = {
       titulo: values.titulo.trim(),
       descricao: values.descricao.trim() || null,
       desconto_percentual: values.desconto_percentual,
       regras: values.regras.trim() || null,
-      data_inicio: parseISO(values.data_inicio, { in: tz(fuso) }).toISOString(),
-      data_fim: parseISO(values.data_fim, { in: tz(fuso) }).toISOString(),
+      data_inicio: inicio,
+      data_fim: fim,
     };
 
     try {
