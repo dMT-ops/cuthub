@@ -4,13 +4,13 @@
 - **Branch padrão:** `feat/fase-implantacao`
 - **Revisão de código de referência:** [`083c8f4`](https://github.com/dMT-ops/cuthub/commit/083c8f40c7a9f44dadb62c8afa66ef2fff08ef24)
 
-## Em validação local
+## Alinhamento de fusos
 
-A migração `00036` fornece o fuso no catálogo, nas promoções e nas reservas do cliente. A Agenda semanal, mensal e anual usa o mesmo cálculo de limites das visões diárias. A revisão inclui também o balcão, as folgas, o Dashboard, os históricos, as promoções e o Financeiro. [Regras de data e hora](../../README.md#como-o-cuthub-interpreta-datas-e-horários)
+O [PR #14](https://github.com/dMT-ops/cuthub/pull/14) reúne o alinhamento de fusos. A migração `00036` fornece o fuso no catálogo, nas promoções e nas reservas do cliente. A Agenda semanal, mensal e anual usa o mesmo cálculo de limites das visões diárias. A revisão inclui também o balcão, as folgas, o Dashboard, os históricos, as promoções e o Financeiro. [Regras de data e hora](../../README.md#como-o-cuthub-interpreta-datas-e-horários)
 
 No Chromium em UTC e Manaus, a Agenda separou domingo, 31/12/2028 às 23h30, de segunda, 01/01/2029 às 00h30, nas viradas de semana, mês e ano. No navegador em UTC também foram validadas a revisão da oferta na reserva pública e a conferência diária do caixa com dados fictícios.
 
-Passaram 147 testes da aplicação, 17 testes SQL e o build. O lint registrou 13 avisos e zero erros. Os demais fluxos alterados seguem sem validação individual no navegador.
+Na revisão do PR, as seis visões da Agenda, a reserva pública e a conferência diária foram verificadas novamente com o Supabase local na `00036`. Passaram 147 testes da aplicação, 17 testes SQL e o build. O lint registrou 13 avisos e zero erros. Os demais fluxos alterados seguem sem validação individual no navegador.
 
 ## Entregas recentes
 
