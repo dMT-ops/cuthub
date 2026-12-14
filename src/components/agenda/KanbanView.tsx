@@ -16,6 +16,8 @@ import { useSortable } from '@dnd-kit/sortable';
 import { CSS } from '@dnd-kit/utilities';
 import { Card } from '@/components/ui/card';
 import { resumirAgendamento } from '@/lib/agendamento';
+import { tz } from '@date-fns/tz';
+import { format } from 'date-fns';
 import { formatarMoeda } from '@/lib/utils';
 import type { AgendamentoComDetalhes } from '@/services/agendamentos.service';
 import type { Database } from '@/types/database.types';
@@ -43,7 +45,7 @@ function DroppableColumn({ id, children }: { id: string, children: React.ReactNo
 }
 
 // Sortable Item Component
-function SortableItem({ item }: { item: AgendamentoComDetalhes }) {
+function SortableItem({ item, fusoHorario }: { item: AgendamentoComDetalhes; fusoHorario: string }) {
   const {
     attributes,
     listeners,
@@ -76,7 +78,7 @@ function SortableItem({ item }: { item: AgendamentoComDetalhes }) {
           <span className="font-medium text-foreground whitespace-nowrap">{formatarMoeda(precoTotal)}</span>
         </div>
         <div className="text-xs font-medium text-primary mt-2 pt-2 border-t flex justify-between">
-          <span>{new Date(item.data_hora).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })}</span>
+          <span>{format(item.data_hora, 'HH:mm', { in: tz(fusoHorario) })}</span>
           <span className="text-muted-foreground">{item.profissional?.nome || 'Profissional'}</span>
         </div>
       </Card>
@@ -85,11 +87,12 @@ function SortableItem({ item }: { item: AgendamentoComDetalhes }) {
 }
 
 interface KanbanViewProps {
+  fusoHorario: string;
   agendamentos: AgendamentoComDetalhes[];
   onStatusChange: (id: string, newStatus: StatusAgendamento) => void;
 }
 
-export default function KanbanView({ agendamentos, onStatusChange }: KanbanViewProps) {
+export default function KanbanView({ agendamentos, onStatusChange, fusoHorario }: KanbanViewProps) {
   const [items, setItems] = useState<AgendamentoComDetalhes[]>(agendamentos);
   const [activeOriginalStatus, setActiveOriginalStatus] = useState<string | null>(null);
 
@@ -196,7 +199,7 @@ export default function KanbanView({ agendamentos, onStatusChange }: KanbanViewP
                   {items
                     .filter((item) => item.status === col.id)
                     .map((item) => (
-                      <SortableItem key={item.id} item={item} />
+                      <SortableItem key={item.id} item={item} fusoHorario={fusoHorario} />
                     ))}
                 </DroppableColumn>
               </SortableContext>

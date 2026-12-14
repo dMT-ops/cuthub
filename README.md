@@ -31,6 +31,12 @@ Se a confirmação da reserva ficar sem resposta, mantenha a tela aberta e cliqu
 
 Se você já fechou ou recarregou a página, confira **Meus agendamentos** antes de fazer outra reserva. A tela mantém o identificador da tentativa em memória enquanto está aberta.
 
+### Consultar o dia da barbearia
+
+Nas visões **Dia**, **Lista** e **Kanban**, cada atendimento aparece na data e no horário de início no fuso cadastrado da barbearia. Para voltar ao dia atual da barbearia, clique na data entre as setas da Agenda (**Hoje**).
+
+Por exemplo, em uma barbearia de São Paulo, um atendimento às 23h30 de terça aparece na terça, mesmo que o navegador em UTC já marque quarta-feira. Ao avançar um dia, você encontra o atendimento das 00h30 de quarta.
+
 ### Recarregar a Agenda após uma falha
 
 Se aparecer **Não foi possível carregar a agenda**, clique em **Tentar de novo**. A Agenda repete a consulta do período selecionado e mantém a visualização, a busca por cliente e o filtro de profissional. Enquanto os dados estiverem indisponíveis, os totais ficam ocultos.

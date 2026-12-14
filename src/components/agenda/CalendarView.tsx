@@ -1,4 +1,5 @@
-import { parseISO, differenceInMinutes, setHours, setMinutes } from 'date-fns';
+import { TZDate } from '@date-fns/tz';
+import { format } from 'date-fns';
 import { CLASSES_STATUS, resumirAgendamento } from '@/lib/agendamento';
 import { formatarMoeda } from '@/lib/utils';
 import type { AgendamentoComDetalhes } from '@/services/agendamentos.service';
@@ -10,13 +11,13 @@ type ConfiguracaoBarbearia = Database['public']['Tables']['configuracao_barbeari
 const PIXELS_PER_MINUTE = 0.9;
 
 interface CalendarViewProps {
-  currentDate: Date;
+  fusoHorario: string;
   onAppointmentClick: (id: string) => void;
   agendamentos: AgendamentoComDetalhes[];
   configuracao?: ConfiguracaoBarbearia | null;
 }
 
-export default function CalendarView({ onAppointmentClick, agendamentos, configuracao }: CalendarViewProps) {
+export default function CalendarView({ onAppointmentClick, agendamentos, configuracao, fusoHorario }: CalendarViewProps) {
   // Extrair profissionais únicos dos agendamentos (visto que o filtro superior já os limita)
   // Ou melhor, AgendaHome deveria passar os profissionais. 
   // Mas como CalendarView precisa renderizar as colunas, extraímos os profissionais que têm agendamentos
@@ -32,8 +33,12 @@ export default function CalendarView({ onAppointmentClick, agendamentos, configu
   const profissionais = Array.from(profissionaisMap.values());
 
   // Horários configuráveis
-  const START_HOUR = configuracao?.horario_abertura ? parseInt(configuracao.horario_abertura.split(':')[0], 10) : 8;
-  const END_HOUR = configuracao?.horario_fechamento ? parseInt(configuracao.horario_fechamento.split(':')[0], 10) : 20;
+  const abertura = configuracao?.horario_abertura ? parseInt(configuracao.horario_abertura.split(':')[0], 10) : 8;
+  const fechamento = configuracao?.horario_fechamento ? parseInt(configuracao.horario_fechamento.split(':')[0], 10) : 20;
+
+  const horarios = agendamentos.map(a => new TZDate(a.data_hora, fusoHorario).getHours());
+  const START_HOUR = Math.min(abertura, ...horarios);
+  const END_HOUR = Math.max(fechamento, ...horarios);
 
   // Gera o array de horas
   const hours = Array.from({ length: Math.max(1, END_HOUR - START_HOUR + 1) }, (_, i) => START_HOUR + i);
@@ -92,15 +97,12 @@ export default function CalendarView({ onAppointmentClick, agendamentos, configu
                 {agendamentos
                   .filter(a => a.profissional?.id === prof.id)
                   .map(agendamento => {
-                    const data = parseISO(agendamento.data_hora);
-                    // Baseamos a contagem a partir de START_HOUR
-                    const baseDate = setMinutes(setHours(data, START_HOUR), 0);
-                    const diffMinutes = differenceInMinutes(data, baseDate);
+                    const data = new TZDate(agendamento.data_hora, fusoHorario);
+                    const diffMinutes = (data.getHours() - START_HOUR) * 60 + data.getMinutes();
                     
                     const { nomes, precoTotal, duracaoMinutos } = resumirAgendamento(agendamento);
 
-                    // Se o agendamento for antes do horário de abertura, o card é cortado no topo
-                    const topPos = Math.max(0, diffMinutes * PIXELS_PER_MINUTE);
+                    const topPos = diffMinutes * PIXELS_PER_MINUTE;
                     const heightPos = duracaoMinutos * PIXELS_PER_MINUTE;
                     const statusColor = CLASSES_STATUS[agendamento.status];
                     // Atendimentos curtos não comportam três linhas de texto
@@ -116,7 +118,7 @@ export default function CalendarView({ onAppointmentClick, agendamentos, configu
                         }}
                         onClick={() => onAppointmentClick(agendamento.id)}
                       >
-                        <div className="font-semibold truncate">{agendamento.cliente?.nome || 'Anônimo'}</div>
+                        <div className="font-semibold truncate">{format(data, 'HH:mm')} · {agendamento.cliente?.nome || 'Anônimo'}</div>
                         <div className="truncate opacity-80">{nomes}</div>
                         {!compacto && <div className="font-medium">{formatarMoeda(precoTotal)}</div>}
                       </div>

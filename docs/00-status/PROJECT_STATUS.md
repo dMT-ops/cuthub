@@ -2,9 +2,11 @@
 
 - **Revisão documental:** 2026-12-10
 - **Branch padrão:** `feat/fase-implantacao`
-- **Revisão de código de referência:** [`15ff3f1`](https://github.com/dMT-ops/cuthub/commit/15ff3f142273cd62fede231c26dee5dbe016a8ac)
+- **Revisão de código de referência:** [`86319eb`](https://github.com/dMT-ops/cuthub/commit/86319ebca5f15576aadff2e582b4a6144be1ead4)
 
 ## Entregas recentes
+
+- **Fuso da Agenda diária.** Dia, Lista e Kanban consultam o intervalo entre a meia-noite da data selecionada (inclusive) e a meia-noite seguinte (exclusive), no fuso cadastrado. A Agenda e a Conferência diária compartilham o cálculo em `src/lib/dia-da-barbearia.ts`. A alteração dispensa migração.
 
 - **Recuperação da Agenda.** A consulta do período oferece **Tentar de novo** após uma falha e preserva a visualização e os filtros. Os totais ficam ocultos enquanto os dados estiverem indisponíveis. A mudança dispensa migração. [Guia da Agenda](../../README.md#recarregar-a-agenda-após-uma-falha)
 - **Revisão da reserva pública.** Preço ou duração alterados pedem novo aceite. Quando o horário deixa de comportar o atendimento, a tela volta à grade com os serviços selecionados. [PR #10](https://github.com/dMT-ops/cuthub/pull/10)
@@ -19,6 +21,8 @@
 - **Fase 14.** O caixa do profissional e os avisos no sino foram entregues. As migrações de lembretes, resumo de agenda e monitoramento de tarefas agendadas foram validadas localmente.
 
 ## Evidência de validação
+
+No Chromium, com o Supabase local e uma barbearia em `America/Sao_Paulo`, dois atendimentos fictícios às 23h30 e 00h30 apareceram uma vez cada, em dias consecutivos nas três visões. O teste foi repetido com o navegador em UTC e em São Paulo. O botão **Hoje** selecionou a data correta dos dois lados da meia-noite. Os dados fictícios foram removidos.
 
 No Chromium com o Supabase local, a Agenda exibiu o aviso quando a consulta falhou e novamente quando a primeira tentativa repetiu a falha. Após restabelecer a consulta, a tela manteve o período, a visualização em lista e a busca. O agendamento fictício apareceu ao limpar a busca e foi removido após a validação. Passaram os 141 testes da aplicação e o build.
 

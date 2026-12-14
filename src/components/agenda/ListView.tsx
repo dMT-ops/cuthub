@@ -1,3 +1,4 @@
+import { tz } from '@date-fns/tz';
 import { format } from 'date-fns';
 import { CalendarX } from 'lucide-react';
 
@@ -15,11 +16,12 @@ import { CLASSES_STATUS, ROTULO_STATUS, resumirAgendamento } from '@/lib/agendam
 import { formatarMoeda } from '@/lib/utils';
 
 interface ListViewProps {
+  fusoHorario: string;
   agendamentos: AgendamentoComDetalhes[];
   onAppointmentClick: (id: string) => void;
 }
 
-export default function ListView({ agendamentos, onAppointmentClick }: ListViewProps) {
+export default function ListView({ agendamentos, onAppointmentClick, fusoHorario }: ListViewProps) {
   if (agendamentos.length === 0) {
     return (
       <EmptyState
@@ -54,7 +56,7 @@ export default function ListView({ agendamentos, onAppointmentClick }: ListViewP
                 onClick={() => onAppointmentClick(agendamento.id)}
               >
                 <TableCell className="font-medium">
-                  {format(new Date(agendamento.data_hora), 'dd/MM HH:mm')}
+                  {format(new Date(agendamento.data_hora), 'dd/MM HH:mm', { in: tz(fusoHorario) })}
                 </TableCell>
                 <TableCell>{agendamento.cliente?.nome || 'Cliente não informado'}</TableCell>
                 <TableCell className="text-muted-foreground">{nomes}</TableCell>

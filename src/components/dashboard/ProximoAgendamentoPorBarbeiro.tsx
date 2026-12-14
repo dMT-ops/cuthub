@@ -6,6 +6,8 @@ import { CalendarClock, ChevronRight, Clock, UserRound } from 'lucide-react';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 import { Skeleton } from '@/components/ui/skeleton';
 import { useAuth } from '@/lib/auth/AuthContext';
+import { useBarbeariaAtual } from '@/hooks/useBarbeariaAtual';
+import { diaDaBarbearia } from '@/lib/dia-da-barbearia';
 import { useProfissionais } from '@/hooks/useProfissionais';
 import { useProximosPorProfissional } from '@/hooks/useAgendamentos';
 import { CLASSES_STATUS, ROTULO_STATUS, resumirAgendamento } from '@/lib/agendamento';
@@ -20,6 +22,7 @@ import { formatarMoeda } from '@/lib/utils';
 export function ProximoAgendamentoPorBarbeiro() {
   const { barbeariaId } = useAuth();
   const navigate = useNavigate();
+  const { barbearia, isLoading: carregandoBarbearia } = useBarbeariaAtual();
 
   const { profissionais, isLoading: carregandoProfissionais } = useProfissionais(barbeariaId, {
     status: 'ativo',
@@ -36,7 +39,7 @@ export function ProximoAgendamentoPorBarbeiro() {
       : (profissionais[0]?.id ?? null);
 
   const agendamento = idEfetivo ? porProfissional.get(idEfetivo) : undefined;
-  const isLoading = carregandoProfissionais || carregandoAgenda;
+  const isLoading = carregandoProfissionais || carregandoAgenda || carregandoBarbearia;
 
   const resumo = useMemo(
     () => (agendamento ? resumirAgendamento(agendamento) : null),
@@ -45,7 +48,8 @@ export function ProximoAgendamentoPorBarbeiro() {
 
   const abrirNaAgenda = () => {
     if (!agendamento) return;
-    const dia = format(new Date(agendamento.data_hora), 'yyyy-MM-dd');
+    const dia = diaDaBarbearia(new Date(agendamento.data_hora), barbearia?.fuso_horario ?? 'America/Sao_Paulo');
+    if (!dia) return;
     navigate(`/dashboard/agenda?data=${dia}&agendamento=${agendamento.id}`);
   };
 

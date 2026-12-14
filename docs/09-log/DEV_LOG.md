@@ -186,3 +186,8 @@ erros, 13 warnings) · build ✅ · migrations 32/32 sem drift · 3 jobs no `pg_
 - O [PR #8](https://github.com/dMT-ops/cuthub/pull/8) integrou a migração `00034` e a recuperação de reservas sem resposta. A validação local confirmou que reenvios com a mesma chave gravam uma única reserva.
 - O [PR #9](https://github.com/dMT-ops/cuthub/pull/9) integrou a conferência diária do Financeiro. O teste no Chromium em UTC confirmou o recorte no fuso da barbearia e a separação entre a data do atendimento e a data do lançamento.
 - O [PR #10](https://github.com/dMT-ops/cuthub/pull/10) reúne a revisão de preço e duração e a migração `00035`, validadas no Supabase local. O teste no navegador confirmou o novo aceite e o retorno à grade quando a duração aumentou além da disponibilidade. Passaram 141 testes da aplicação, seis verificações SQL dessa revisão e o build. Veja o [estado atual do projeto](../00-status/PROJECT_STATUS.md) para a situação de publicação.
+
+## 2026-12-10
+
+- O commit de merge `86319eb` integrou a recuperação da consulta da Agenda. O GitHub registra o [PR #11 como fechado](https://github.com/dMT-ops/cuthub/pull/11).
+- Dia, Lista e Kanban passaram a usar o fuso da barbearia na consulta e na exibição. A validação local cobriu a virada da meia-noite, o botão **Hoje** e a recuperação de falha com **Tentar de novo**. Os 141 testes da aplicação e o build passaram.
