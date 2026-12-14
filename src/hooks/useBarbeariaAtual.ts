@@ -19,6 +19,9 @@ export function useBarbeariaAtual() {
 
   return {
     barbearia: queryBarbearia.data,
+    isErrorBarbearia: queryBarbearia.isError,
+    isPausedBarbearia: queryBarbearia.isPaused,
+    refetchBarbearia: queryBarbearia.refetch,
     configuracao: queryConfig.data,
     isLoading: queryBarbearia.isLoading || queryConfig.isLoading,
     isError: queryBarbearia.isError || queryConfig.isError,
