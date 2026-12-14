@@ -1,12 +1,13 @@
+import { TZDate } from '@date-fns/tz';
 import { supabase } from '@/lib/supabase';
 import type { Database } from '@/types/database.types';
-import { startOfMonth, endOfMonth } from 'date-fns';
+import { startOfMonth, addMonths } from 'date-fns';
 
 type Profissional = Database['public']['Tables']['profissional']['Row'];
 type ProfissionalInsert = Database['public']['Tables']['profissional']['Insert'];
 
 export const profissionaisService = {
-  async listarProfissionais(barbeariaId: string, options?: { busca?: string; status?: 'ativo' | 'inativo', page?: number, limit?: number }): Promise<{ profissionais: (Profissional & { atendimentosMes: number })[], count: number }> {
+  async listarProfissionais(barbeariaId: string, fuso: string, options?: { busca?: string; status?: 'ativo' | 'inativo', page?: number, limit?: number }): Promise<{ profissionais: (Profissional & { atendimentosMes: number })[], count: number }> {
     let query = supabase
       .from('profissional')
       .select('*', { count: 'exact' })
@@ -33,16 +34,15 @@ export const profissionaisService = {
     if (!profissionais || profissionais.length === 0) return { profissionais: [], count: 0 };
 
     // Plano B aprovado: Fazer requisição fixa separada para os agendamentos do mês de todos os profissionais.
-    const start = startOfMonth(new Date()).toISOString();
-    const end = endOfMonth(new Date()).toISOString();
+    const inicioMes = startOfMonth(TZDate.tz(fuso));
 
     const { data: agendamentos, error: errorAg } = await supabase
       .from('agendamento')
       .select('profissional_id')
       .eq('barbearia_id', barbeariaId)
       .eq('status', 'concluido')
-      .gte('data_hora', start)
-      .lte('data_hora', end);
+      .gte('data_hora', inicioMes.toISOString())
+      .lt('data_hora', startOfMonth(addMonths(inicioMes, 1)).toISOString());
 
     if (errorAg) throw new Error(`Falha ao obter métricas mensais: ${errorAg.message}`);
 
@@ -160,7 +160,7 @@ export const profissionaisService = {
         .eq('profissional_id', id)
         .eq('status', 'concluido')
         .gte('data_hora', inicioIso)
-        .lte('data_hora', fimIso),
+        .lt('data_hora', fimIso),
 
       supabase
         .from('lancamento_financeiro')
@@ -169,7 +169,7 @@ export const profissionaisService = {
         .eq('tipo', 'entrada')
         .eq('categoria', 'atendimento')
         .gte('data_lancamento', inicioIso)
-        .lte('data_lancamento', fimIso),
+        .lt('data_lancamento', fimIso),
     ]);
 
     if (agendamentosRes.error) throw new Error(`Falha ao buscar desempenho: ${agendamentosRes.error.message}`);

@@ -1,3 +1,5 @@
+import { TZDate } from '@date-fns/tz';
+import { useFusoDaBarbearia } from '@/hooks/useBarbeariaAtual';
 import { useState } from 'react';
 import { Sheet, SheetContent, SheetHeader, SheetTitle, SheetDescription } from '@/components/ui/sheet';
 import { useClienteDetalhes, useClientes } from '@/hooks/useClientes';
@@ -16,6 +18,7 @@ interface ClienteDetalheSheetProps {
 }
 
 export function ClienteDetalheSheet({ clienteId, onClose, onEdit, barbeariaId }: ClienteDetalheSheetProps) {
+  const fuso = useFusoDaBarbearia();
   const { data: detalhes, isLoading, isError } = useClienteDetalhes(clienteId);
   const { alternarStatus, verificarAgendamentoFuturo } = useClientes(barbeariaId);
 
@@ -29,7 +32,7 @@ export function ClienteDetalheSheet({ clienteId, onClose, onEdit, barbeariaId }:
 
   const formatDate = (isoString: string | null) => {
     if (!isoString) return '-';
-    return format(parseISO(isoString), "dd MMM yyyy", { locale: ptBR });
+    return format(isoString.length === 10 ? parseISO(isoString) : new TZDate(isoString, fuso), "dd MMM yyyy", { locale: ptBR });
   };
 
   const execStatusToggle = async (novoStatus: 'ativo' | 'inativo') => {
@@ -192,7 +195,7 @@ export function ClienteDetalheSheet({ clienteId, onClose, onEdit, barbeariaId }:
                         <div key={ag.id} className="p-3 border rounded-lg flex flex-col gap-2">
                           <div className="flex justify-between items-start">
                             <span className="font-medium text-sm">
-                              {format(parseISO(ag.data_hora), "dd MMM, HH:mm", { locale: ptBR })}
+                              {format(new TZDate(ag.data_hora, fuso), "dd MMM, HH:mm", { locale: ptBR })}
                             </span>
                             <span className={`text-xs px-2 py-0.5 rounded-full font-medium ${
                               ag.status === 'concluido' ? 'bg-green-100 text-green-700' :

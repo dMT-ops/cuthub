@@ -1,3 +1,5 @@
+import { TZDate } from '@date-fns/tz';
+import { useFusoDaBarbearia } from '@/hooks/useBarbeariaAtual';
 import { useState } from 'react';
 import { format } from 'date-fns';
 import { ptBR } from 'date-fns/locale';
@@ -31,6 +33,7 @@ function situacao(p: Promocao): { texto: string; variante: 'default' | 'secondar
 }
 
 export default function Promocoes() {
+  const fuso = useFusoDaBarbearia();
   const { barbeariaId, podeOperar, motivoBloqueio } = useAuth();
   const { promocoes, isLoading, isError, error, alternarStatus, isAlternandoStatus } =
     usePromocoes(barbeariaId);
@@ -107,8 +110,8 @@ export default function Promocoes() {
                 <div className="min-w-0 flex-1">
                   <p className="truncate font-medium">{p.titulo}</p>
                   <p className="text-sm text-muted-foreground">
-                    {format(new Date(p.data_inicio), "d 'de' MMM", { locale: ptBR })} até{' '}
-                    {format(new Date(p.data_fim), "d 'de' MMM 'de' yyyy", { locale: ptBR })}
+                    {format(new TZDate(p.data_inicio, fuso), "d 'de' MMM", { locale: ptBR })} até{' '}
+                    {format(new TZDate(p.data_fim, fuso), "d 'de' MMM 'de' yyyy", { locale: ptBR })}
                   </p>
                 </div>
 

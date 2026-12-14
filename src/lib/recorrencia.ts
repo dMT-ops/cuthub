@@ -1,3 +1,4 @@
+import { set } from 'date-fns';
 /**
  * Regras de despesa recorrente, separadas do banco para ficarem testáveis.
  */
@@ -27,7 +28,7 @@ export function dataDeVencimento(mesReferencia: Date, diaVencimento: number): Da
   const ultimoDiaDoMes = new Date(ano, mes + 1, 0).getDate();
   const dia = Math.min(Math.max(diaVencimento, 1), ultimoDiaDoMes);
 
-  return new Date(ano, mes, dia, 12, 0, 0, 0);
+  return set(mesReferencia, { date: dia, hours: 12, minutes: 0, seconds: 0, milliseconds: 0 });
 }
 
 /**

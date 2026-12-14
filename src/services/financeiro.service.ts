@@ -143,7 +143,7 @@ export const financeiroService = {
       .select('tipo, valor')
       .eq('barbearia_id', barbeariaId)
       .gte('data_lancamento', inicio)
-      .lte('data_lancamento', fim);
+      .lt('data_lancamento', fim);
 
     if (error) throw new Error(`Falha ao gerar resumo financeiro: ${error.message}`);
 
@@ -248,7 +248,7 @@ export const financeiroService = {
         .eq('categoria', 'atendimento')
         .not('profissional_id', 'is', null)
         .gte('data_lancamento', inicio)
-        .lte('data_lancamento', fim),
+        .lt('data_lancamento', fim),
 
       supabase
         .from('lancamento_financeiro')
@@ -258,7 +258,7 @@ export const financeiroService = {
         .eq('categoria', 'comissao')
         .not('profissional_id', 'is', null)
         .gte('data_lancamento', inicio)
-        .lte('data_lancamento', fim),
+        .lt('data_lancamento', fim),
     ]);
 
     if (receitasRes.error) throw new Error(`Falha ao apurar comissões: ${receitasRes.error.message}`);

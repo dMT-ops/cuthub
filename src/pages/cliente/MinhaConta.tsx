@@ -1,3 +1,4 @@
+import { TZDate } from '@date-fns/tz';
 import { Link } from 'react-router-dom';
 import { format } from 'date-fns';
 import { ptBR } from 'date-fns/locale';
@@ -103,8 +104,8 @@ export default function MinhaConta() {
             <div className="flex flex-wrap items-start justify-between gap-3">
               <div className="min-w-0">
                 <p className="text-lg font-semibold">
-                  {proximo.data_hora
-                    ? format(new Date(proximo.data_hora), "EEEE, d 'de' MMMM 'às' HH:mm", {
+                  {proximo.data_hora && proximo.fuso_horario
+                    ? format(new TZDate(proximo.data_hora, proximo.fuso_horario), "EEEE, d 'de' MMMM 'às' HH:mm", {
                         locale: ptBR,
                       })
                     : 'Data a confirmar'}
@@ -163,7 +164,7 @@ export default function MinhaConta() {
                 titulo={p.titulo}
                 descricao={p.descricao}
                 desconto={p.desconto_percentual}
-                dataFim={p.data_fim}
+                fusoHorario={p.fuso_horario} dataFim={p.data_fim}
                 cor={b?.cor_primaria}
                 barbearia={b?.nome}
               />

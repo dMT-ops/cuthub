@@ -1,3 +1,6 @@
+import { TZDate, tz } from '@date-fns/tz';
+import { parseISO } from 'date-fns';
+import { useFusoDaBarbearia } from '@/hooks/useBarbeariaAtual';
 import { useEffect } from 'react';
 import { useForm } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
@@ -28,7 +31,7 @@ const schema = z
   })
   // Espelha o CHECK `promocao_periodo_valido`. Validar aqui evita a ida ao
   // servidor só para receber a recusa — e diz qual campo corrigir.
-  .refine((v) => new Date(v.data_fim) > new Date(v.data_inicio), {
+  .refine((v) => v.data_fim > v.data_inicio, {
     message: 'O término precisa ser depois do início',
     path: ['data_fim'],
   });
@@ -36,9 +39,9 @@ const schema = z
 type FormValues = z.infer<typeof schema>;
 
 /** `datetime-local` não aceita ISO com fuso; precisa de `YYYY-MM-DDTHH:mm` local. */
-function paraCampoLocal(iso: string | null | undefined): string {
+function paraCampoLocal(iso: string | null | undefined, fuso: string): string {
   if (!iso) return '';
-  const d = new Date(iso);
+  const d = new TZDate(iso, fuso);
   const pad = (n: number) => String(n).padStart(2, '0');
   return `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}T${pad(d.getHours())}:${pad(d.getMinutes())}`;
 }
@@ -59,6 +62,7 @@ interface PromocaoFormDialogProps {
 }
 
 export function PromocaoFormDialog({ promocao, open, onOpenChange }: PromocaoFormDialogProps) {
+  const fuso = useFusoDaBarbearia();
   const { barbeariaId } = useAuth();
   const { criarPromocao, atualizarPromocao, isCriando, isAtualizando } = usePromocoes(barbeariaId);
 
@@ -76,13 +80,13 @@ export function PromocaoFormDialog({ promocao, open, onOpenChange }: PromocaoFor
         descricao: promocao.descricao ?? '',
         desconto_percentual: Number(promocao.desconto_percentual),
         regras: promocao.regras ?? '',
-        data_inicio: paraCampoLocal(promocao.data_inicio),
-        data_fim: paraCampoLocal(promocao.data_fim),
+        data_inicio: paraCampoLocal(promocao.data_inicio, fuso),
+        data_fim: paraCampoLocal(promocao.data_fim, fuso),
       });
     } else {
       form.reset(VALORES_PADRAO);
     }
-  }, [promocao, open, form]);
+  }, [promocao, open, form, fuso]);
 
   const onSubmit = async (values: FormValues) => {
     const payload = {
@@ -90,8 +94,8 @@ export function PromocaoFormDialog({ promocao, open, onOpenChange }: PromocaoFor
       descricao: values.descricao.trim() || null,
       desconto_percentual: values.desconto_percentual,
       regras: values.regras.trim() || null,
-      data_inicio: new Date(values.data_inicio).toISOString(),
-      data_fim: new Date(values.data_fim).toISOString(),
+      data_inicio: parseISO(values.data_inicio, { in: tz(fuso) }).toISOString(),
+      data_fim: parseISO(values.data_fim, { in: tz(fuso) }).toISOString(),
     };
 
     try {

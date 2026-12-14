@@ -1,5 +1,6 @@
+import { TZDate } from '@date-fns/tz';
 import { supabase } from '@/lib/supabase';
-import { endOfDay, format, startOfDay, subDays } from 'date-fns';
+import { addDays, format, startOfDay, subDays } from 'date-fns';
 
 export interface IndicadoresDashboard {
   faturamentoHoje: number;
@@ -20,11 +21,11 @@ export interface PontoFaturamento {
 const DIAS_RETENCAO = 90;
 
 export const dashboardService = {
-  async obterIndicadores(barbeariaId: string): Promise<IndicadoresDashboard> {
-    const agora = new Date();
+  async obterIndicadores(barbeariaId: string, fuso: string): Promise<IndicadoresDashboard> {
+    const agora = TZDate.tz(fuso);
     const inicioHoje = startOfDay(agora);
     const inicioOntem = startOfDay(subDays(agora, 1));
-    const fimHoje = endOfDay(agora);
+    const fimHoje = startOfDay(addDays(agora, 1));
 
     const [caixaRes, agendamentosRes, clientesRes, retencaoRes] = await Promise.all([
       // Entradas de ontem e de hoje em uma consulta só
@@ -34,14 +35,14 @@ export const dashboardService = {
         .eq('barbearia_id', barbeariaId)
         .eq('tipo', 'entrada')
         .gte('data_lancamento', inicioOntem.toISOString())
-        .lte('data_lancamento', fimHoje.toISOString()),
+        .lt('data_lancamento', fimHoje.toISOString()),
 
       supabase
         .from('agendamento')
         .select('status, data_hora')
         .eq('barbearia_id', barbeariaId)
         .gte('data_hora', inicioHoje.toISOString())
-        .lte('data_hora', fimHoje.toISOString()),
+        .lt('data_hora', fimHoje.toISOString()),
 
       supabase
         .from('cliente')
@@ -65,7 +66,7 @@ export const dashboardService = {
     const faturamento = caixaRes.data.reduce(
       (acc, lancamento) => {
         if (!lancamento.data_lancamento) return acc;
-        const data = new Date(lancamento.data_lancamento);
+        const data = new TZDate(lancamento.data_lancamento, fuso);
         if (data >= inicioHoje) acc.hoje += Number(lancamento.valor);
         else acc.ontem += Number(lancamento.valor);
         return acc;
@@ -107,8 +108,8 @@ export const dashboardService = {
   },
 
   /** Entradas do caixa agregadas por dia, incluindo os dias sem movimento */
-  async obterFaturamentoDiario(barbeariaId: string, dias: number): Promise<PontoFaturamento[]> {
-    const agora = new Date();
+  async obterFaturamentoDiario(barbeariaId: string, dias: number, fuso: string): Promise<PontoFaturamento[]> {
+    const agora = TZDate.tz(fuso);
     const inicio = startOfDay(subDays(agora, dias - 1));
 
     const { data, error } = await supabase
@@ -117,7 +118,7 @@ export const dashboardService = {
       .eq('barbearia_id', barbeariaId)
       .eq('tipo', 'entrada')
       .gte('data_lancamento', inicio.toISOString())
-      .lte('data_lancamento', endOfDay(agora).toISOString());
+      .lt('data_lancamento', startOfDay(addDays(agora, 1)).toISOString());
 
     if (error) throw new Error(`Falha ao obter o faturamento diário: ${error.message}`);
 
@@ -128,7 +129,7 @@ export const dashboardService = {
 
     for (const lancamento of data) {
       if (!lancamento.data_lancamento) continue;
-      const chave = format(new Date(lancamento.data_lancamento), 'dd/MM');
+      const chave = format(new TZDate(lancamento.data_lancamento, fuso), 'dd/MM');
       if (porDia.has(chave)) {
         porDia.set(chave, porDia.get(chave)! + Number(lancamento.valor));
       }

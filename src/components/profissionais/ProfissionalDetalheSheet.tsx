@@ -1,3 +1,6 @@
+import { TZDate, tz } from '@date-fns/tz';
+import { addDays, startOfDay } from 'date-fns';
+import { useFusoDaBarbearia } from '@/hooks/useBarbeariaAtual';
 import { useState } from 'react';
 import { Sheet, SheetContent, SheetHeader, SheetTitle, SheetDescription } from '@/components/ui/sheet';
 import { useProfissionalDetalhes, useProfissionais } from '@/hooks/useProfissionais';
@@ -19,9 +22,10 @@ interface ProfissionalDetalheSheetProps {
 }
 
 export function ProfissionalDetalheSheet({ profissionalId, onClose, onEdit, barbeariaId }: ProfissionalDetalheSheetProps) {
+  const fuso = useFusoDaBarbearia();
   const [periodo, setPeriodo] = useState(() => {
-    const start = startOfMonth(new Date()).toISOString();
-    const end = endOfMonth(new Date()).toISOString();
+    const start = startOfMonth(TZDate.tz(fuso)).toISOString();
+    const end = endOfMonth(TZDate.tz(fuso)).toISOString();
     return { start, end };
   });
 
@@ -36,7 +40,7 @@ export function ProfissionalDetalheSheet({ profissionalId, onClose, onEdit, barb
   const profBase = profissionais.find(p => p.id === profissionalId);
   const comissaoBase = profBase ? Number(profBase.comissao_percentual) : null;
 
-  const { data: detalhes, isLoading, isError } = useProfissionalDetalhes(profissionalId, comissaoBase, periodo.start, periodo.end);
+  const { data: detalhes, isLoading, isError } = useProfissionalDetalhes(profissionalId, comissaoBase, periodo.start, startOfDay(addDays(new TZDate(periodo.end, fuso), 1)).toISOString());
 
   const [confirmDialog, setConfirmDialog] = useState<{ open: boolean; title: string; message: string; payload: any } | null>(null);
 
@@ -68,7 +72,7 @@ export function ProfissionalDetalheSheet({ profissionalId, onClose, onEdit, barb
         // Checar agendamentos futuros
         const check = await verificarAgendamentoFuturo(profissionalId);
         if (check.possui) {
-          const dtProximo = check.proximo ? format(parseISO(check.proximo), "dd/MM 'às' HH:mm") : '';
+          const dtProximo = check.proximo ? format(new TZDate(check.proximo, fuso), "dd/MM 'às' HH:mm") : '';
           const msg = `Este profissional possui ${check.quantidade} agendamento(s) futuro(s) marcado(s), sendo o próximo em ${dtProximo}. Inativá-lo fará com que ele não receba novos agendamentos e remova sua jornada da Agenda, mas os agendamentos atuais continuarão existindo e precisarão ser remarcados manualmente. Deseja inativar mesmo assim?`;
           setConfirmDialog({
             open: true,
@@ -99,7 +103,7 @@ export function ProfissionalDetalheSheet({ profissionalId, onClose, onEdit, barb
     if (!val) return;
     setPeriodo(prev => ({
       ...prev,
-      [tipo]: new Date(val).toISOString()
+      [tipo]: parseISO(val, { in: tz(fuso) }).toISOString()
     }));
   };
 
@@ -184,14 +188,14 @@ export function ProfissionalDetalheSheet({ profissionalId, onClose, onEdit, barb
                           <Input 
                             type="date" 
                             className="h-8 w-[130px] text-xs" 
-                            value={format(parseISO(periodo.start), 'yyyy-MM-dd')}
+                            value={format(new TZDate(periodo.start, fuso), 'yyyy-MM-dd')}
                             onChange={e => handleDateChange(e, 'start')}
                           />
                           <span className="text-muted-foreground text-sm">até</span>
                           <Input 
                             type="date" 
                             className="h-8 w-[130px] text-xs" 
-                            value={format(parseISO(periodo.end), 'yyyy-MM-dd')}
+                            value={format(new TZDate(periodo.end, fuso), 'yyyy-MM-dd')}
                             onChange={e => handleDateChange(e, 'end')}
                           />
                         </div>
@@ -265,7 +269,7 @@ export function ProfissionalDetalheSheet({ profissionalId, onClose, onEdit, barb
                               <div key={ag.id} className="p-3 border rounded-lg flex flex-col gap-2">
                                 <div className="flex justify-between items-start">
                                   <span className="font-medium text-sm">
-                                    {format(parseISO(ag.data_hora), "dd MMM, HH:mm", { locale: ptBR })}
+                                    {format(new TZDate(ag.data_hora, fuso), "dd MMM, HH:mm", { locale: ptBR })}
                                   </span>
                                   <span className={`text-xs px-2 py-0.5 rounded-full font-medium ${
                                     ag.status === 'concluido' ? 'bg-green-100 text-green-700' :

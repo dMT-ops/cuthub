@@ -1,5 +1,8 @@
 import { TZDate } from '@date-fns/tz';
-import { addDays, format, isValid, startOfDay } from 'date-fns';
+import { addDays, addMonths, addYears, format, isValid, startOfDay, startOfMonth, startOfWeek, startOfYear } from 'date-fns';
+
+// Mesmo fuso dos alertas administrativos do cron.
+export const FUSO_PLATAFORMA = 'America/Sao_Paulo';
 
 export function diaDaBarbearia(instante: Date, fusoHorario: string): string | null {
   const data = new TZDate(instante.getTime(), fusoHorario);
@@ -13,9 +16,25 @@ export function periodoDoDiaDaBarbearia(dia: string, fusoHorario: string) {
   const meioDia = new TZDate(ano, mes - 1, diaDoMes, 12, fusoHorario);
   if (!isValid(meioDia) || format(meioDia, 'yyyy-MM-dd') !== dia) return null;
 
+  const { start, end } = periodoDaAgenda(meioDia, 'calendar');
+  return { inicio: start, fim: end };
+}
+
+export function periodoDaAgenda(data: TZDate, visao: 'calendar' | 'list' | 'kanban' | 'weekly' | 'monthly' | 'yearly') {
+  let inicio = startOfDay(data);
+  let fim = addDays(data, 1);
+  if (visao === 'weekly') {
+    inicio = startOfWeek(data, { weekStartsOn: 1 });
+    fim = addDays(inicio, 7);
+  } else if (visao === 'monthly') {
+    inicio = startOfMonth(data);
+    fim = addMonths(inicio, 1);
+  } else if (visao === 'yearly') {
+    inicio = startOfYear(data);
+    fim = addYears(inicio, 1);
+  }
   return {
-    inicio: new Date(startOfDay(meioDia).getTime()).toISOString(),
-    // Use o próximo dia do calendário, inclusive em dias com 23 ou 25 horas.
-    fim: new Date(startOfDay(addDays(meioDia, 1)).getTime()).toISOString(),
+    start: new Date(inicio.getTime()).toISOString(),
+    end: new Date(startOfDay(fim).getTime()).toISOString(),
   };
 }

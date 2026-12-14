@@ -1,3 +1,5 @@
+import { TZDate } from '@date-fns/tz';
+import { useFusoDaBarbearia } from '@/hooks/useBarbeariaAtual';
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
@@ -7,7 +9,7 @@ import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigge
 import { Pagination, PaginationContent, PaginationItem, PaginationNext, PaginationPrevious } from '@/components/ui/pagination';
 import { EmptyState } from '@/components/shared/EmptyState';
 import { Search, MoreHorizontal, Edit, Users, AlertCircle, Calendar, RefreshCcw, Plus } from 'lucide-react';
-import { format, parseISO } from 'date-fns';
+import { format } from 'date-fns';
 import { ptBR } from 'date-fns/locale';
 
 interface ClientesTableProps {
@@ -53,6 +55,7 @@ export function ClientesTable({
   podeCadastrar = true,
   motivoBloqueio = null
 }: ClientesTableProps) {
+  const fuso = useFusoDaBarbearia();
   const totalPages = Math.max(1, Math.ceil(totalCount / itemsPerPage));
 
   return (
@@ -178,7 +181,7 @@ export function ClientesTable({
                     <TableCell>
                       <div className="flex items-center text-sm text-muted-foreground">
                         <Calendar className="mr-2 h-4 w-4" />
-                        {ultimo ? format(parseISO(ultimo), "dd MMM, HH:mm", { locale: ptBR }) : '-'}
+                        {ultimo ? format(new TZDate(ultimo, fuso), "dd MMM, HH:mm", { locale: ptBR }) : '-'}
                       </div>
                     </TableCell>
                     <TableCell onClick={e => e.stopPropagation()}>

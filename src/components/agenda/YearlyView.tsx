@@ -1,3 +1,4 @@
+import { tz, type TZDate } from '@date-fns/tz';
 import { useMemo } from 'react';
 import { 
   startOfYear, 
@@ -17,7 +18,7 @@ import { cn } from '@/lib/utils';
 import type { AgendamentoComDetalhes } from '@/services/agendamentos.service';
 
 interface YearlyViewProps {
-  currentDate: Date;
+  currentDate: TZDate;
   onDateClick: (date: Date) => void;
   agendamentos: AgendamentoComDetalhes[];
 }
@@ -28,16 +29,17 @@ export default function YearlyView({ currentDate, onDateClick, agendamentos }: Y
   const months = eachMonthOfInterval({ start: yearStart, end: yearEnd });
   const weekDays = ['D', 'S', 'T', 'Q', 'Q', 'S', 'S'];
 
+  const fuso = currentDate.timeZone!;
   const counts = useMemo(() => {
     const newCounts: Record<string, number> = {};
     agendamentos.forEach((ag) => {
       if (ag.status !== 'cancelado') {
-        const dStr = ag.data_hora.split('T')[0];
+        const dStr = format(ag.data_hora, 'yyyy-MM-dd', { in: tz(fuso) });
         newCounts[dStr] = (newCounts[dStr] || 0) + 1;
       }
     });
     return newCounts;
-  }, [agendamentos]);
+  }, [agendamentos, fuso]);
 
   const getHeatmapColor = (count: number) => {
     if (count === 0) return 'text-foreground hover:bg-muted';

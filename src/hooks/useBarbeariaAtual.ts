@@ -28,3 +28,8 @@ export function useBarbeariaAtual() {
     error: queryBarbearia.error || queryConfig.error,
   };
 }
+
+export function useFusoDaBarbearia() {
+  const { barbearia } = useBarbeariaAtual();
+  return barbearia?.fuso_horario ?? 'America/Sao_Paulo';
+}

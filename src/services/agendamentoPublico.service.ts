@@ -1,3 +1,4 @@
+import { addDays, startOfDay } from 'date-fns';
 import { supabase } from '@/lib/supabase';
 import type { Intervalo } from '@/lib/disponibilidade';
 import { lerOfertaDeReserva, type OfertaDeReserva } from '@/lib/oferta-reserva';
@@ -47,14 +48,11 @@ export const agendamentoPublicoService = {
    * pelo painel — em vez de reimplementar a geração de horários.
    */
   async obterOcupacao(profissionalId: string, dia: Date): Promise<OcupacaoDoDia> {
-    const inicio = new Date(dia);
-    inicio.setHours(0, 0, 0, 0);
-    const fim = new Date(dia);
-    fim.setHours(23, 59, 59, 999);
+    const inicio = startOfDay(dia);
+    const fim = startOfDay(addDays(dia, 1));
 
     const { data, error } = await supabase.rpc('ocupacao_publica', {
       p_profissional_id: profissionalId,
-      // O dia da semana sai do fuso do navegador, como o painel já faz.
       p_dia_semana: dia.getDay(),
       p_inicio: inicio.toISOString(),
       p_fim: fim.toISOString(),

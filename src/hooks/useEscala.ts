@@ -1,3 +1,4 @@
+import { useFusoDaBarbearia } from '@/hooks/useBarbeariaAtual';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 
 import { escalaService } from '@/services/escala.service';
@@ -55,11 +56,12 @@ export function useFolgasDoProfissional(profissionalId: string | null | undefine
 }
 
 export function useRequisicoesPendentes(barbeariaId: string | null | undefined, habilitado = true) {
+  const fuso = useFusoDaBarbearia();
   const invalidar = useInvalidacaoDaEscala();
 
   const query = useQuery({
-    queryKey: ['requisicoes_pendentes', barbeariaId],
-    queryFn: () => escalaService.listarRequisicoesPendentes(barbeariaId!),
+    queryKey: ['requisicoes_pendentes', barbeariaId, fuso],
+    queryFn: () => escalaService.listarRequisicoesPendentes(barbeariaId!, fuso),
     enabled: !!barbeariaId && habilitado,
   });
 

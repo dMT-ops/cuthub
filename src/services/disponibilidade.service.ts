@@ -1,5 +1,5 @@
 import { supabase } from '@/lib/supabase';
-import { endOfDay, startOfDay } from 'date-fns';
+import { addDays, startOfDay } from 'date-fns';
 import type { Intervalo } from '@/lib/disponibilidade';
 
 export interface OcupacaoDoDia {
@@ -17,7 +17,7 @@ export const disponibilidadeService = {
    */
   async obterOcupacaoDoDia(barbeariaId: string, profissionalId: string, dia: Date): Promise<OcupacaoDoDia> {
     const inicioDia = startOfDay(dia).toISOString();
-    const fimDia = endOfDay(dia).toISOString();
+    const fimDia = startOfDay(addDays(dia, 1)).toISOString();
 
     const [jornadaRes, agendamentosRes, bloqueiosRes] = await Promise.all([
       supabase

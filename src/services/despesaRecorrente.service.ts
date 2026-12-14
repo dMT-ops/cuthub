@@ -80,7 +80,7 @@ export const despesaRecorrenteService = {
       .eq('barbearia_id', barbeariaId)
       .not('despesa_recorrente_id', 'is', null)
       .gte('data_lancamento', inicio)
-      .lte('data_lancamento', fim);
+      .lt('data_lancamento', fim);
 
     if (error) throw new Error(`Falha ao verificar despesas já lançadas: ${error.message}`);
     return data.map((l) => l.despesa_recorrente_id as string);

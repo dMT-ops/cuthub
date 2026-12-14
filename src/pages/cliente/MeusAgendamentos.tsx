@@ -1,3 +1,4 @@
+import { TZDate } from '@date-fns/tz';
 import { Link, useNavigate } from 'react-router-dom';
 import { format } from 'date-fns';
 import { ptBR } from 'date-fns/locale';
@@ -20,8 +21,8 @@ function Linha({ a, repetivel }: { a: MeuAgendamento; repetivel: boolean }) {
     <li className="flex flex-wrap items-center gap-3 p-4">
       <div className="min-w-0 flex-1">
         <p className="font-medium">
-          {a.data_hora
-            ? format(new Date(a.data_hora), "d 'de' MMM 'de' yyyy, HH:mm", { locale: ptBR })
+          {a.data_hora && a.fuso_horario
+            ? format(new TZDate(a.data_hora, a.fuso_horario), "d 'de' MMM 'de' yyyy, HH:mm", { locale: ptBR })
             : 'Sem data'}
         </p>
         <p className="mt-0.5 text-sm text-muted-foreground">

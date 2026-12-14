@@ -1,3 +1,6 @@
+import { TZDate } from '@date-fns/tz';
+import { addMonths, startOfMonth } from 'date-fns';
+import { FUSO_PLATAFORMA } from '@/lib/dia-da-barbearia';
 import { supabase } from '@/lib/supabase';
 import type { Database } from '@/types/database.types';
 
@@ -77,9 +80,7 @@ export const adminService = {
   },
 
   async metricas(): Promise<MetricasDaPlataforma> {
-    const inicioDoMes = new Date();
-    inicioDoMes.setDate(1);
-    inicioDoMes.setHours(0, 0, 0, 0);
+    const inicioDoMes = startOfMonth(TZDate.tz(FUSO_PLATAFORMA));
 
     const [barbeariasRes, perfisRes, agendamentosMesRes, agendamentosTotaisRes] = await Promise.all([
       supabase.from('barbearia').select('status'),
@@ -87,7 +88,8 @@ export const adminService = {
       supabase
         .from('agendamento')
         .select('id', { count: 'exact', head: true })
-        .gte('data_hora', inicioDoMes.toISOString()),
+        .gte('data_hora', inicioDoMes.toISOString())
+        .lt('data_hora', addMonths(inicioDoMes, 1).toISOString()),
       supabase.from('agendamento').select('id', { count: 'exact', head: true }),
     ]);
 

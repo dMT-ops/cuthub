@@ -1,3 +1,4 @@
+import { TZDate } from '@date-fns/tz';
 import { useState, useMemo } from 'react';
 import { 
   Calendar as CalendarIcon, 
@@ -20,9 +21,7 @@ import {
   addWeeks, subWeeks, 
   addMonths, subMonths, 
   addYears, subYears,
-  startOfWeek, endOfWeek,
-  startOfMonth, endOfMonth,
-  startOfYear, endOfYear
+  startOfWeek
 } from 'date-fns';
 import { ptBR } from 'date-fns/locale';
 
@@ -53,7 +52,7 @@ import { useProfissionais } from '@/hooks/useProfissionais';
 import { useAgendamentos } from '@/hooks/useAgendamentos';
 import { useBarbeariaAtual } from '@/hooks/useBarbeariaAtual';
 import { resumirAgendamento } from '@/lib/agendamento';
-import { diaDaBarbearia, periodoDoDiaDaBarbearia } from '@/lib/dia-da-barbearia';
+import { diaDaBarbearia, periodoDaAgenda } from '@/lib/dia-da-barbearia';
 import { formatarMoeda } from '@/lib/utils';
 import type { Database } from '@/types/database.types';
 
@@ -99,32 +98,22 @@ export default function AgendaHome() {
   const { barbearia, configuracao, isErrorBarbearia, isPausedBarbearia, refetchBarbearia } = useBarbeariaAtual();
   const fusoHorario = barbearia?.fuso_horario;
   const fusoDaAgenda = fusoHorario ?? 'America/Sao_Paulo';
-  const hoje = diaDaBarbearia(new Date(Date.now()), fusoDaAgenda);
-  const currentDate = useMemo(
-    () => dataSelecionada ?? (hoje ? parseISO(hoje) : new Date()),
-    [dataSelecionada, hoje]
-  );
-  const periodoDiario = view === 'calendar' || view === 'list' || view === 'kanban';
-
-  const aguardandoFuso = periodoDiario && !fusoHorario;
+  const [abertura] = useState(() => new Date(Date.now()));
+  const hoje = diaDaBarbearia(abertura, fusoDaAgenda);
+  const currentDate = useMemo(() => {
+    const dia = dataSelecionada ? format(dataSelecionada, 'yyyy-MM-dd') : hoje;
+    if (!dia) return TZDate.tz(fusoDaAgenda);
+    const [ano, mes, numero] = dia.split('-').map(Number);
+    return new TZDate(ano, mes - 1, numero, 12, fusoDaAgenda);
+  }, [dataSelecionada, hoje, fusoDaAgenda]);
+  const aguardandoFuso = !fusoHorario;
   const falhaNoFuso = aguardandoFuso && isErrorBarbearia;
   const fusoPausado = aguardandoFuso && isPausedBarbearia;
 
-  // Calcular Range de Datas baseado na View
   const dateRange = useMemo(() => {
-    if (aguardandoFuso) return {};
-    switch (view) {
-      case 'yearly':
-        return { start: startOfYear(currentDate).toISOString(), end: endOfYear(currentDate).toISOString() };
-      case 'monthly':
-        return { start: startOfMonth(currentDate).toISOString(), end: endOfMonth(currentDate).toISOString() };
-      case 'weekly':
-        return { start: startOfWeek(currentDate, { weekStartsOn: 1 }).toISOString(), end: endOfWeek(currentDate, { weekStartsOn: 1 }).toISOString() };
-      default: // calendar, kanban, list
-        const periodo = periodoDoDiaDaBarbearia(format(currentDate, 'yyyy-MM-dd'), fusoDaAgenda);
-        return { start: periodo?.inicio, end: periodo?.fim };
-    }
-  }, [view, currentDate, fusoDaAgenda, aguardandoFuso]);
+    if (!fusoHorario) return null;
+    return periodoDaAgenda(currentDate, view);
+  }, [view, currentDate, fusoHorario]);
 
   // Buscar Agendamentos Centralizado
   const {
@@ -142,7 +131,7 @@ export default function AgendaHome() {
     isCancelando,
     excluirAgendamento,
     isExcluindo,
-  } = useAgendamentos(barbeariaId, dateRange.start, dateRange.end, periodoDiario);
+  } = useAgendamentos(barbeariaId, dateRange?.start, dateRange?.end, true);
 
   const carregandoAgenda = isLoading || aguardandoFuso;
 
@@ -318,7 +307,7 @@ export default function AgendaHome() {
               <span className="capitalize">
                 {view === 'yearly' && format(currentDate, "yyyy", { locale: ptBR })}
                 {view === 'monthly' && format(currentDate, "MMMM 'de' yyyy", { locale: ptBR })}
-                {view === 'weekly' && format(currentDate, "'Semana de' dd MMM", { locale: ptBR })}
+                {view === 'weekly' && format(startOfWeek(currentDate, { weekStartsOn: 1 }), "'Semana de' dd MMM", { locale: ptBR })}
                 {(view === 'calendar' || view === 'kanban' || view === 'list') && format(currentDate, "dd 'de' MMM", { locale: ptBR })}
               </span>
             </button>
@@ -447,7 +436,7 @@ export default function AgendaHome() {
               <Button
                 variant="outline"
                 className="gap-2"
-                disabled={!profissionalDaFolga}
+                disabled={aguardandoFuso || !profissionalDaFolga}
                 onClick={() => setFolgasAbertas(true)}
               >
                 <CalendarOff size={16} />
@@ -464,7 +453,7 @@ export default function AgendaHome() {
               </Button>
             )}
             {!ehProfissional && (
-              <Button onClick={() => setIsNewModalOpen(true)} className="gap-2">
+              <Button disabled={aguardandoFuso} onClick={() => setIsNewModalOpen(true)} className="gap-2">
                 <Plus size={16} />
                 Novo Agendamento
               </Button>
@@ -527,7 +516,7 @@ export default function AgendaHome() {
               )}
               {view === 'monthly' && (
                 <MonthlyView 
-                  currentDate={currentDate} 
+                  currentDate={currentDate}
                   onDateClick={(date) => {
                     setCurrentDate(date);
                     setView('calendar');
@@ -537,7 +526,7 @@ export default function AgendaHome() {
               )}
               {view === 'yearly' && (
                 <YearlyView 
-                  currentDate={currentDate} 
+                  currentDate={currentDate}
                   onDateClick={(date) => {
                     setCurrentDate(date);
                     setView('calendar');

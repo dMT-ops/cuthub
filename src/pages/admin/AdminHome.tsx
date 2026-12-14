@@ -62,7 +62,7 @@ export default function AdminHome() {
           }
         />
         <Cartao
-          titulo="Agendamentos no mês"
+          titulo="Agendamentos no mês (São Paulo)"
           valor={metricas?.agendamentosNoMes}
           isLoading={isLoading}
           icone={<CalendarDays className="h-4 w-4" />}

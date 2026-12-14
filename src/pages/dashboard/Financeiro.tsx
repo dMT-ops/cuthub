@@ -1,3 +1,5 @@
+import { TZDate } from '@date-fns/tz';
+import { useFusoDaBarbearia } from '@/hooks/useBarbeariaAtual';
 import { useMemo, useState } from 'react';
 import { addMonths, endOfMonth, format, startOfMonth, subMonths } from 'date-fns';
 import { ptBR } from 'date-fns/locale';
@@ -25,6 +27,7 @@ type TipoLancamento = Database['public']['Enums']['tipo_lancamento'];
 type CategoriaLancamento = Database['public']['Enums']['categoria_lancamento'];
 
 export default function Financeiro() {
+  const fuso = useFusoDaBarbearia();
   const { barbeariaId, podeOperar, motivoBloqueio, tipo: tipoDeUsuario, perfil } = useAuth();
   const { profissionais } = useProfissionais(barbeariaId, { status: 'ativo' });
 
@@ -41,7 +44,7 @@ export default function Financeiro() {
     [ehProfissional, profissionais, perfil]
   );
 
-  const [mesReferencia, setMesReferencia] = useState(() => new Date());
+  const [mesReferencia, setMesReferencia] = useState(() => TZDate.tz(fuso));
   const [tipo, setTipo] = useState<'todos' | TipoLancamento>('todos');
   const [categoria, setCategoria] = useState<'todas' | CategoriaLancamento>('todas');
   const [formOpen, setFormOpen] = useState(false);
@@ -62,7 +65,8 @@ export default function Financeiro() {
   const periodo = useMemo(
     () => ({
       inicio: startOfMonth(mesReferencia).toISOString(),
-      fim: endOfMonth(mesReferencia).toISOString(),
+      fim: startOfMonth(addMonths(mesReferencia, 1)).toISOString(),
+      fimExclusivo: true,
     }),
     [mesReferencia]
   );
@@ -87,7 +91,8 @@ export default function Financeiro() {
   const { atendimentos, isPending, isFetching, isError: erroAtendimentos, refetch } = useAtendimentosAReceber(
     barbeariaId,
     periodo.inicio,
-    periodo.fim
+    periodo.fim,
+    true
   );
   const { comissoes, isLoading: carregandoComissoes } = useComissoesAPagar(
     barbeariaId,
@@ -149,7 +154,7 @@ export default function Financeiro() {
           </Button>
           <button
             className="px-4 text-sm font-medium capitalize w-44 hover:text-primary-readable transition-colors"
-            onClick={() => setMesReferencia(new Date())}
+            onClick={() => setMesReferencia(TZDate.tz(fuso))}
             title="Voltar para o mês atual"
           >
             {rotuloDoPeriodo}
@@ -228,6 +233,7 @@ export default function Financeiro() {
       {!ehProfissional && (
       <div className="grid gap-4 xl:grid-cols-2">
         <AtendimentosAReceber
+          fusoHorario={fuso}
           atendimentos={atendimentos}
           isPending={isPending}
           isFetching={isFetching}
