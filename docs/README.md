@@ -8,6 +8,12 @@
 - [Relatório acadêmico](11-documentacao/01-introducao.md) e [cronograma de atividades](11-documentacao/02-apendice-a-cronograma.md).
 - [Diário de desenvolvimento](09-log/DEV_LOG.md), [auditoria de setembro](09-log/AUDITORIA-2026-09.md) e [registro de pareamento](_pair-engineering/log.md) para decisões e verificações datadas.
 
+## Planejamento de produto
+
+- [Plano de produto](00-status/PRODUCT_ROADMAP.md) para prioridades, escopo da próxima entrega e critérios de aceite.
+- [Matriz de funcionalidades](00-status/FEATURE_MATRIX.md) para cobertura por área e por perfil.
+- [Decisões de produto](00-status/PRODUCT_DECISIONS.md) para regras, escolhas abertas e referências.
+
 ## Histórico das fases
 
 Os planos e relatórios abaixo registram o contexto de cada etapa. Use o estado atual para consultar o que está em vigor.

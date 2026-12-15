@@ -189,13 +189,17 @@ export const agendamentosService = {
     return agendamento;
   },
 
-  async atualizarStatus(id: string, novoStatus: StatusAgendamento): Promise<void> {
-    const { error } = await supabase
+  async atualizarStatus(id: string, statusEsperado: StatusAgendamento, novoStatus: StatusAgendamento): Promise<void> {
+    const { data, error } = await supabase
       .from('agendamento')
       .update({ status: novoStatus })
-      .eq('id', id);
+      .eq('id', id)
+      .eq('status', statusEsperado)
+      .select('id')
+      .maybeSingle();
 
     if (error) throw new Error(`Falha ao atualizar status do agendamento: ${error.message}`);
+    if (!data) throw new Error('O agendamento mudou. Confira a Agenda atualizada.');
   },
 
   /**
@@ -225,14 +229,16 @@ export const agendamentosService = {
   },
 
   async cancelar(id: string, canceladoPorId: string): Promise<void> {
-    const { error } = await supabase
+    const { data, error } = await supabase
       .from('agendamento')
-      .update({ 
-        status: 'cancelado',
-        cancelado_por: canceladoPorId 
-      })
-      .eq('id', id);
+      .update({ status: 'cancelado', cancelado_por: canceladoPorId })
+      .eq('id', id)
+      .neq('status', 'cancelado')
+      .neq('status', 'concluido')
+      .select('id')
+      .maybeSingle();
 
     if (error) throw new Error(`Falha ao cancelar agendamento: ${error.message}`);
+    if (!data) throw new Error('O agendamento mudou. Confira a Agenda atualizada.');
   }
 };

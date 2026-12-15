@@ -14,6 +14,23 @@ Na revisão do PR, as seis visões da Agenda, a reserva pública e a conferênci
 
 A edição de promoções passou a preservar a vigência já gravada quando os campos de início e fim mantêm os horários exibidos. O teste reproduziu a perda de segundos e microssegundos ao editar apenas a descrição e confirmou que a correção preserva o instante original. A revisão do [PR #15](https://github.com/dMT-ops/cuthub/pull/15) confirmou no Chromium em UTC, com Supabase local na migração `00036`, que editar só a descrição preserva os segundos e microssegundos de início e término de uma promoção em Manaus.
 
+## Fase 15.1 em validação local
+
+A migração `00037` adiciona os serviços e preços registrados à consulta do
+titular. O cliente pode cancelar uma reserva futura pendente ou confirmada.
+A operação conserva o registro, libera a vaga e evita duplicar o aviso em
+reenvios. A Agenda rejeita uma mudança de status baseada no estado anterior
+ao cancelamento. Os lembretes de comparecimento usam apenas reservas confirmadas.
+
+No Chromium com emulação de iPhone e navegador em UTC, uma reserva fictícia
+das 23h30 em Manaus exibiu o horário, os serviços e o valor registrado.
+Simulamos a perda da resposta após a gravação. O reenvio retornou sucesso,
+o aviso ao profissional não duplicou e o cancelamento permaneceu no histórico
+após recarregar. A suíte SQL com Supabase local confirmou a reocupação da vaga
+por outra conta e a proteção de titularidade. Os dados de teste foram removidos.
+Passaram 147 testes da aplicação, 32 testes SQL e o build. A integração da fase
+está pendente. A `00037` foi aplicada apenas no ambiente local.
+
 ## Entregas recentes
 
 - **Recuperação do fuso da Agenda.** Quando a consulta inicial da barbearia falha, **Tentar de novo** recupera o fuso cadastrado e mantém a data, a visualização e os filtros. A validação local em Chromium UTC confirmou a recuperação de um atendimento às 23h30 no dia correto em Manaus.
@@ -46,7 +63,7 @@ SQL dessa revisão e o build.
 
 ## Ponto de pausa e publicação
 
-O ambiente de desenvolvimento local está na migração `00036`. A situação
+O ambiente de desenvolvimento local está na migração `00037` para validar a fase 15.1. A situação
 das migrações `00033` a `00036` em produção permanece sem verificação. Ao retomar
 a publicação, confira o histórico do banco de destino e aplique as migrações
 pendentes em ordem. O frontend da reserva pública depende das funções
@@ -96,6 +113,8 @@ original. O percentual de Promoções foi medido novamente nos dois temas
 nesse mesmo checkout. A verificação em produção está pendente.
 
 ## Pendências de produto e interface
+
+O [plano de produto](PRODUCT_ROADMAP.md) registra os detalhes e o cancelamento da própria reserva como fase 15.1 e propõe a remarcação pelo cliente em seguida. Consulte a [matriz de funcionalidades](FEATURE_MATRIX.md) para lacunas por perfil e as [decisões de produto](PRODUCT_DECISIONS.md) para o escopo e as escolhas abertas.
 
 - Continuar a revisão de contraste nas demais telas. Já foram medidos nos dois temas o selo de Promoções, os três percentuais da Agenda e os controles de data da Agenda e do Financeiro.
 - Definir quando uma barbearia recém-criada pode aparecer no catálogo com perfil vazio.
