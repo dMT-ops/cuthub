@@ -32,7 +32,7 @@ Remarcação pelo cliente, prazos configuráveis, cobrança, reembolso, WhatsApp
 
 ## Fase 15.2 — remarcar a própria reserva
 
-Implementada e validada no Supabase local com a migração `00038`.
+Implementada no [PR #17](https://github.com/dMT-ops/cuthub/pull/17) e validada no Supabase local com a migração `00038`.
 Em **Meus agendamentos**, o titular pode trocar a data e a hora da sua reserva
 futura pendente ou confirmada. O mesmo registro conserva profissional, serviços,
 preço, duração e status. Se outra reserva ocupar a nova vaga, nenhuma alteração

@@ -2,7 +2,7 @@
 
 - **Revisão documental:** 2026-12-15
 - **Branch padrão:** `feat/fase-implantacao`
-- **Revisão de código de referência:** [`ff27f7e`](https://github.com/dMT-ops/cuthub/commit/ff27f7e4ee0e4abfe879aca6a5c8c29336b243de)
+- **Revisão de código de referência:** [`213c2bc`](https://github.com/dMT-ops/cuthub/commit/213c2bc4960e37251b02e2eb96f7ec4404e9a3e6)
 
 ## Alinhamento de fusos
 
@@ -29,7 +29,9 @@ atualizou as opções e permitiu escolher outra vaga. Após simular perda da
 resposta da remarcação bem-sucedida, o reenvio confirmou o mesmo resultado
 sem duplicar o aviso. Os dados fictícios foram removidos. Passaram 147 testes
 da aplicação, 47 verificações SQL e o build. O lint manteve 13 avisos e zero
-erros. A integração e a verificação em produção estão pendentes.
+erros. Na revisão do [PR #17](https://github.com/dMT-ops/cuthub/pull/17), os 47
+testes SQL e o cenário móvel foram repetidos com a `00038`. A situação da
+migração em produção permanece sem verificação.
 
 ## Fase 15.1 — detalhes e cancelamento da própria reserva
 
