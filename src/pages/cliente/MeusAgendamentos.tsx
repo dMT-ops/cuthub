@@ -18,6 +18,7 @@ import { Badge } from '@/components/ui/badge';
 import { Skeleton } from '@/components/ui/skeleton';
 import { EmptyState } from '@/components/shared/EmptyState';
 import { useMeusAgendamentos } from '@/hooks/useMeusAgendamentos';
+import { RemarcarReserva } from '@/components/cliente/RemarcarReserva';
 import { BotaoFavorito } from '@/components/publico/BotaoFavorito';
 import type { Database } from '@/types/database.types';
 
@@ -36,7 +37,21 @@ const servicosRegistrados = z.array(z.object({
   preco_cobrado: z.number(),
 }));
 
-function CancelarReserva({ id, inicio, horario }: { id: string; inicio: string; horario: string }) {
+function useAtualizarAgendas() {
+  const queryClient = useQueryClient();
+  return () => {
+    for (const chave of [
+      'meus_agendamentos', 'ocupacao_publica', 'agendamentos', 'disponibilidade',
+      'agendamentos_proximos', 'dashboard_proximos', 'horarios_para_remarcar', 'notificacoes',
+    ]) {
+      void queryClient.invalidateQueries({ queryKey: [chave] });
+    }
+  };
+}
+
+function CancelarReserva({ id, inicio, horario, aoCancelar }: {
+  id: string; inicio: string; horario: string; aoCancelar: () => void;
+}) {
   const queryClient = useQueryClient();
   const { mutate, isPending, isSuccess, error, reset } = useMutation({
     mutationFn: async () => {
@@ -53,12 +68,7 @@ function CancelarReserva({ id, inicio, horario }: { id: string; inicio: string; 
     },
     onSuccess: () => {
       toast.success('Agendamento cancelado. Ele continua no histórico.');
-      for (const chave of [
-        'meus_agendamentos', 'ocupacao_publica', 'agendamentos', 'disponibilidade',
-        'agendamentos_proximos', 'dashboard_proximos',
-      ]) {
-        void queryClient.invalidateQueries({ queryKey: [chave] });
-      }
+      aoCancelar();
     },
   });
 
@@ -90,6 +100,7 @@ function CancelarReserva({ id, inicio, horario }: { id: string; inicio: string; 
 
 function Linha({ a, repetivel }: { a: MeuAgendamento; repetivel: boolean }) {
   const navigate = useNavigate();
+  const atualizarAgendas = useAtualizarAgendas();
   const horario = a.data_hora && a.fuso_horario
     ? format(new TZDate(a.data_hora, a.fuso_horario), "d 'de' MMM 'de' yyyy, HH:mm", { locale: ptBR })
     : 'Sem data';
@@ -122,7 +133,14 @@ function Linha({ a, repetivel }: { a: MeuAgendamento; repetivel: boolean }) {
       )}
 
       {!repetivel && a.id && a.data_hora && (a.status === 'pendente' || a.status === 'confirmado') && (
-        <CancelarReserva key={a.data_hora} id={a.id} inicio={a.data_hora} horario={horario} />
+        <>
+          {a.fuso_horario && duracaoMinutos > 0 && (
+            <RemarcarReserva key={'remarcar-' + a.data_hora} id={a.id} inicio={a.data_hora} horario={horario}
+              fusoHorario={a.fuso_horario} aoRemarcar={atualizarAgendas} />
+          )}
+          <CancelarReserva key={'cancelar-' + a.data_hora} id={a.id} inicio={a.data_hora} horario={horario}
+            aoCancelar={atualizarAgendas} />
+        </>
       )}
 
       {repetivel && a.barbearia_slug && (
