@@ -1,8 +1,8 @@
 # CutHub — estado atual
 
-- **Revisão documental:** 2026-12-14
+- **Revisão documental:** 2026-12-15
 - **Branch padrão:** `feat/fase-implantacao`
-- **Revisão de código de referência:** [`083c8f4`](https://github.com/dMT-ops/cuthub/commit/083c8f40c7a9f44dadb62c8afa66ef2fff08ef24)
+- **Revisão de código de referência:** [`ff27f7e`](https://github.com/dMT-ops/cuthub/commit/ff27f7e4ee0e4abfe879aca6a5c8c29336b243de)
 
 ## Alinhamento de fusos
 
@@ -14,7 +14,7 @@ Na revisão do PR, as seis visões da Agenda, a reserva pública e a conferênci
 
 A edição de promoções passou a preservar a vigência já gravada quando os campos de início e fim mantêm os horários exibidos. O teste reproduziu a perda de segundos e microssegundos ao editar apenas a descrição e confirmou que a correção preserva o instante original. A revisão do [PR #15](https://github.com/dMT-ops/cuthub/pull/15) confirmou no Chromium em UTC, com Supabase local na migração `00036`, que editar só a descrição preserva os segundos e microssegundos de início e término de uma promoção em Manaus.
 
-## Fase 15.1 em validação local
+## Fase 15.1 — detalhes e cancelamento da própria reserva
 
 A migração `00037` adiciona os serviços e preços registrados à consulta do
 titular. O cliente pode cancelar uma reserva futura pendente ou confirmada.
@@ -28,8 +28,9 @@ Simulamos a perda da resposta após a gravação. O reenvio retornou sucesso,
 o aviso ao profissional não duplicou e o cancelamento permaneceu no histórico
 após recarregar. A suíte SQL com Supabase local confirmou a reocupação da vaga
 por outra conta e a proteção de titularidade. Os dados de teste foram removidos.
-Passaram 147 testes da aplicação, 32 testes SQL e o build. A integração da fase
-está pendente. A `00037` foi aplicada apenas no ambiente local.
+Na revisão do [PR #16](https://github.com/dMT-ops/cuthub/pull/16), o fluxo móvel
+e as suítes foram executados novamente. Passaram 147 testes da aplicação,
+32 testes SQL e o build. A migração `00037` foi aplicada apenas no ambiente local.
 
 ## Entregas recentes
 
@@ -63,11 +64,12 @@ SQL dessa revisão e o build.
 
 ## Ponto de pausa e publicação
 
-O ambiente de desenvolvimento local está na migração `00037` para validar a fase 15.1. A situação
-das migrações `00033` a `00036` em produção permanece sem verificação. Ao retomar
+O ambiente de desenvolvimento local está na migração `00037`. A situação
+das migrações `00033` a `00037` em produção permanece sem verificação. Ao retomar
 a publicação, confira o histórico do banco de destino e aplique as migrações
 pendentes em ordem. O frontend da reserva pública depende das funções
-introduzidas em `00034` e `00035` e das visões da `00036`. Consulte a [validação local](../../README.md#validação)
+introduzidas em `00034` e `00035` e das visões da `00036`. A consulta dos
+detalhes e o cancelamento da própria reserva dependem da `00037`. Consulte a [validação local](../../README.md#validação)
 para repetir os testes antes de publicar.
 
 ## Validações anteriores
