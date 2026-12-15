@@ -43,7 +43,19 @@ Para desistir de uma reserva futura pendente ou confirmada, clique em
 libera a vaga, mantém a reserva no **Histórico** e avisa o profissional com
 conta vinculada, conforme as regras do sino. Se a resposta se perder, use
 **Tentar de novo**. Um cancelamento já gravado continua valendo e o reenvio
-dispensa outro aviso. Para trocar o horário, solicite a remarcação à barbearia.
+dispensa outro aviso.
+
+### Remarcar a própria reserva
+
+Em **Meus agendamentos**, clique em **Remarcar** numa reserva futura pendente
+ou confirmada. Escolha a nova data e hora no fuso da barbearia e confirme.
+A remarcação mantém o profissional, os serviços, o preço, a duração e o
+status. Uma solicitação pendente continua aguardando a confirmação da loja.
+
+Se a vaga for ocupada antes da confirmação, o CutHub mantém o horário
+original e atualiza as opções para que você escolha outra vaga. Se a resposta
+se perder, confirme novamente o mesmo horário. Quando a troca já tiver sido
+gravada, o reenvio confirma o resultado sem disparar outro aviso.
 
 ### Consultar o dia da barbearia
 
@@ -122,6 +134,14 @@ As contas abaixo usam a senha `senha123` no Supabase local.
 | `admin@cuthub.com` | `admin_supremo` | Console da plataforma |
 
 ## Validação
+
+A remarcação do cliente depende da migração
+[`00038`](supabase/migrations/00038_remarcacao_da_reserva_pelo_cliente.sql).
+Aplique-a após a `00037` antes de disponibilizar o frontend correspondente.
+
+```bash
+npx supabase test db --local supabase/tests/remarcacao_da_reserva_pelo_cliente.sql
+```
 
 Os detalhes e o cancelamento em **Meus agendamentos** dependem da migração
 [`00037`](supabase/migrations/00037_detalhes_e_cancelamento_da_reserva.sql).

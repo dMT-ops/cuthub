@@ -14,6 +14,23 @@ Na revisão do PR, as seis visões da Agenda, a reserva pública e a conferênci
 
 A edição de promoções passou a preservar a vigência já gravada quando os campos de início e fim mantêm os horários exibidos. O teste reproduziu a perda de segundos e microssegundos ao editar apenas a descrição e confirmou que a correção preserva o instante original. A revisão do [PR #15](https://github.com/dMT-ops/cuthub/pull/15) confirmou no Chromium em UTC, com Supabase local na migração `00036`, que editar só a descrição preserva os segundos e microssegundos de início e término de uma promoção em Manaus.
 
+## Fase 15.2 — remarcação da própria reserva
+
+A migração `00038` permite remarcar uma reserva futura pendente ou
+confirmada em **Meus agendamentos**. A grade usa a jornada e os bloqueios
+aprovados, considerando a duração registrada e o fuso da loja. A troca
+atualiza a reserva em uma única operação. Se a nova vaga for ocupada, o
+horário original e os demais dados são preservados.
+
+No Supabase local, uma segunda conta ocupou a vaga após a consulta e a
+remarcação foi rejeitada. No Chromium em UTC, com emulação de iPhone e
+uma reserva fictícia das 23h30 em Manaus, a tela informou o conflito,
+atualizou as opções e permitiu escolher outra vaga. Após simular perda da
+resposta da remarcação bem-sucedida, o reenvio confirmou o mesmo resultado
+sem duplicar o aviso. Os dados fictícios foram removidos. Passaram 147 testes
+da aplicação, 47 verificações SQL e o build. O lint manteve 13 avisos e zero
+erros. A integração e a verificação em produção estão pendentes.
+
 ## Fase 15.1 — detalhes e cancelamento da própria reserva
 
 A migração `00037` adiciona os serviços e preços registrados à consulta do
@@ -64,12 +81,13 @@ SQL dessa revisão e o build.
 
 ## Ponto de pausa e publicação
 
-O ambiente de desenvolvimento local está na migração `00037`. A situação
-das migrações `00033` a `00037` em produção permanece sem verificação. Ao retomar
+O ambiente de desenvolvimento local está na migração `00038`. A situação
+das migrações `00033` a `00038` em produção permanece sem verificação. Ao retomar
 a publicação, confira o histórico do banco de destino e aplique as migrações
 pendentes em ordem. O frontend da reserva pública depende das funções
 introduzidas em `00034` e `00035` e das visões da `00036`. A consulta dos
-detalhes e o cancelamento da própria reserva dependem da `00037`. Consulte a [validação local](../../README.md#validação)
+detalhes e o cancelamento da própria reserva dependem da `00037`. A
+remarcação pelo cliente depende da `00038`. Consulte a [validação local](../../README.md#validação)
 para repetir os testes antes de publicar.
 
 ## Validações anteriores
@@ -116,7 +134,7 @@ nesse mesmo checkout. A verificação em produção está pendente.
 
 ## Pendências de produto e interface
 
-O [plano de produto](PRODUCT_ROADMAP.md) registra os detalhes e o cancelamento da própria reserva como fase 15.1 e propõe a remarcação pelo cliente em seguida. Consulte a [matriz de funcionalidades](FEATURE_MATRIX.md) para lacunas por perfil e as [decisões de produto](PRODUCT_DECISIONS.md) para o escopo e as escolhas abertas.
+O [plano de produto](PRODUCT_ROADMAP.md) registra os detalhes e o cancelamento da própria reserva como fase 15.1 e a remarcação pelo cliente como fase 15.2. Consulte a [matriz de funcionalidades](FEATURE_MATRIX.md) para lacunas por perfil e as [decisões de produto](PRODUCT_DECISIONS.md) para o escopo e as escolhas abertas.
 
 - Continuar a revisão de contraste nas demais telas. Já foram medidos nos dois temas o selo de Promoções, os três percentuais da Agenda e os controles de data da Agenda e do Financeiro.
 - Definir quando uma barbearia recém-criada pode aparecer no catálogo com perfil vazio.

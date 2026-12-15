@@ -855,6 +855,9 @@ isOneToOne: false
 "get_profissional_id_do_usuario":
 { Args: Record<PropertyKey, never>; Returns: string
                            },
+"horarios_para_remarcar":
+{ Args: { "p_agendamento_id": string,"p_dia": string }; Returns: (string)[]
+                           },
 "is_admin_supremo":
 { Args: Record<PropertyKey, never>; Returns: boolean
                            },
@@ -869,6 +872,9 @@ isOneToOne: false
                            },
 "perfil_por_email":
 { Args: { "p_email": string }; Returns: string
+                           },
+"remarcar_agendamento_do_cliente":
+{ Args: { "p_agendamento_id": string,"p_inicio_esperado": string,"p_novo_inicio": string }; Returns: undefined
                            },
 "remover_gestor":
 { Args: { "p_usuario_id": string }; Returns: undefined

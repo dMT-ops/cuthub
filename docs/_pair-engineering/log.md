@@ -2283,3 +2283,16 @@ No Supabase local, outra conta reservou a vaga liberada. O cenário
 móvel em Chromium UTC exibiu uma reserva fictícia às 23h30 de Manaus e
 recuperou a perda da resposta do cancelamento sem duplicar o aviso.
 As verificações SQL fizeram rollback e os dados do navegador foram removidos.
+
+
+## Fase 15.2 — remarcação pelo cliente
+
+A migração 00038 usa a mesma regra de disponibilidade para listar e
+confirmar vagas. O banco valida a titularidade, preserva o estado da
+reserva e usa a restrição de sobreposição para desempatar gravações
+concorrentes. A tela permite escolher outra vaga depois de um conflito.
+
+No Supabase local e no Chromium móvel, reproduzimos a ocupação da
+vaga após a consulta e confirmamos a preservação do horário original.
+O reenvio para uma vaga alternativa já gravada não duplicou o aviso.
+Os dados de teste foram removidos.

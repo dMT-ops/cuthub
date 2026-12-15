@@ -14,11 +14,11 @@ Base da revisão inicial: branch `feat/fase-implantacao`, commit `882d848` (PR #
 | 6 | **19 — Recorrência e ocupação** | Experimentar oferta manual de vagas canceladas e agendamento de retorno. Considerar lista automatizada, recorrência fixa e promoções aplicáveis quando houver demanda observada. |
 | 7 | **20 — Operação comercial SaaS** | Definir plano, avaliação, cobrança, inadimplência e saída sem comprometer os atendimentos já agendados. Integrar cobrança quando houver sinais de uso recorrente e intenção de pagar. |
 
-O recorte inicial é uma barbearia pequena com link próprio e gestão de balcão. Comanda completa, estoque ligado à venda, pagamento dividido, avaliações e app nativo seguem como extensões condicionadas ao uso. Para um piloto com dados reais, confirmar acesso e suporte, privacidade, recuperação de conta, isolamento entre lojas e situação das migrações no ambiente de destino. A situação de produção das migrações `00033` a `00037` segue sem verificação.
+O recorte inicial é uma barbearia pequena com link próprio e gestão de balcão. Comanda completa, estoque ligado à venda, pagamento dividido, avaliações e app nativo seguem como extensões condicionadas ao uso. Para um piloto com dados reais, confirmar acesso e suporte, privacidade, recuperação de conta, isolamento entre lojas e situação das migrações no ambiente de destino. A situação de produção das migrações `00033` a `00038` segue sem verificação.
 
 ## Fase 15.1 — consultar e cancelar a própria reserva
 
-Implementada no [PR #16](https://github.com/dMT-ops/cuthub/pull/16) e validada no Supabase local com a migração `00037`. Em seguida vem a fase 15.2, remarcação pelo cliente.
+Implementada no [PR #16](https://github.com/dMT-ops/cuthub/pull/16) e validada no Supabase local com a migração `00037`. A fase 15.2 amplia esse fluxo com a remarcação pelo cliente.
 
 **Escopo.** Na seção **Meus agendamentos**, mostrar horário no fuso da loja, situação em português claro, profissional, serviços, valor registrado e duração da reserva. Diferenciar solicitação pendente de horário confirmado. Permitir que o cliente autenticado cancele sua reserva futura pendente ou confirmada, com confirmação explícita. O servidor valida titularidade, estado atual e horário. O cancelamento preserva o registro, libera a vaga e usa os avisos existentes conforme o destinatário. Ajustar nessa entrega os lembretes que indicam uma ação ou confirmação incompatível com o estado da reserva.
 
@@ -29,6 +29,18 @@ Implementada no [PR #16](https://github.com/dMT-ops/cuthub/pull/16) e validada n
 3. Duplo envio, queda de conexão após a gravação e corrida com atualização pela equipe deixam um estado coerente. Após recarregar, o cliente vê o resultado gravado e os avisos de cancelamento não se repetem por reenvio.
 
 Remarcação pelo cliente, prazos configuráveis, cobrança, reembolso, WhatsApp e calendário externo ficam para entregas próprias. Se a inspeção encontrar dados históricos incompletos, exibir o que estiver registrado e sinalizar os campos indisponíveis.
+
+## Fase 15.2 — remarcar a própria reserva
+
+Implementada e validada no Supabase local com a migração `00038`.
+Em **Meus agendamentos**, o titular pode trocar a data e a hora da sua reserva
+futura pendente ou confirmada. O mesmo registro conserva profissional, serviços,
+preço, duração e status. Se outra reserva ocupar a nova vaga, nenhuma alteração
+é gravada e a grade é consultada de novo. O servidor também rejeita horários
+fora da disponibilidade e alterações baseadas em uma versão anterior.
+
+A troca de profissional, a mudança de serviços, as políticas comerciais
+de remarcação e os pagamentos ficam em entregas próprias.
 
 ## Como acompanhar
 
