@@ -31,6 +31,20 @@ Se a confirmação da reserva ficar sem resposta, mantenha a tela aberta e cliqu
 
 Se você já fechou ou recarregou a página, confira **Meus agendamentos** antes de fazer outra reserva. A tela mantém o identificador da tentativa em memória enquanto está aberta.
 
+### Consultar e cancelar a própria reserva
+
+Em **Meus agendamentos**, abra **Ver detalhes** para consultar os serviços, o
+valor registrado e a duração reservada. Cada horário aparece no fuso da
+barbearia. **Aguardando confirmação** indica que a barbearia ainda precisa
+confirmar o pedido.
+
+Para desistir de uma reserva futura pendente ou confirmada, clique em
+**Cancelar agendamento** e revise o horário antes de confirmar. O cancelamento
+libera a vaga, mantém a reserva no **Histórico** e avisa o profissional com
+conta vinculada, conforme as regras do sino. Se a resposta se perder, use
+**Tentar de novo**. Um cancelamento já gravado continua valendo e o reenvio
+dispensa outro aviso. Para trocar o horário, solicite a remarcação à barbearia.
+
 ### Consultar o dia da barbearia
 
 Nas visões **Dia**, **Lista**, **Kanban**, **Semana**, **Mês** e **Ano**, cada atendimento aparece na data e no horário de início no fuso cadastrado da barbearia. Para voltar ao dia atual da barbearia, clique na data entre as setas da Agenda (**Hoje**).
@@ -108,6 +122,16 @@ As contas abaixo usam a senha `senha123` no Supabase local.
 | `admin@cuthub.com` | `admin_supremo` | Console da plataforma |
 
 ## Validação
+
+Os detalhes e o cancelamento em **Meus agendamentos** dependem da migração
+[`00037`](supabase/migrations/00037_detalhes_e_cancelamento_da_reserva.sql).
+Aplique-a após a `00036` antes de disponibilizar o frontend correspondente.
+No Supabase local, a suíte verifica titularidade, limites de cancelamento,
+reenvio, preservação do histórico e uma segunda reserva na vaga liberada.
+
+```bash
+npx supabase test db --local supabase/tests/cancelamento_da_reserva_pelo_cliente.sql
+```
 
 A recuperação de reservas depende da migração [`00034`](supabase/migrations/00034_reserva_publica_idempotente.sql). Ela grava a reserva e o resultado da tentativa na mesma transação, restringe a consulta à conta que iniciou a tentativa e devolve o mesmo resultado para reenvios com a mesma chave. Em qualquer ambiente que receba a mudança, aplique a migração antes de disponibilizar o frontend que usa as novas funções.
 

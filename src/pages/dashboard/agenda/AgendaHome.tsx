@@ -191,8 +191,10 @@ export default function AgendaHome() {
   );
 
   const handleUpdateStatus = async (id: string, novoStatus: StatusAgendamento) => {
+    const atual = filteredAgendamentos.find((agendamento) => agendamento.id === id);
+    if (!atual) return;
     try {
-      await atualizarStatus({ id, status: novoStatus });
+      await atualizarStatus({ id, statusEsperado: atual.status, status: novoStatus });
       toast.success('Status atualizado.');
       setSelectedAppointmentId(null);
     } catch (err: any) {

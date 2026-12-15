@@ -1,8 +1,8 @@
 # CutHub — estado atual
 
-- **Revisão documental:** 2026-12-14
+- **Revisão documental:** 2026-12-15
 - **Branch padrão:** `feat/fase-implantacao`
-- **Revisão de código de referência:** [`083c8f4`](https://github.com/dMT-ops/cuthub/commit/083c8f40c7a9f44dadb62c8afa66ef2fff08ef24)
+- **Revisão de código de referência:** [`ff27f7e`](https://github.com/dMT-ops/cuthub/commit/ff27f7e4ee0e4abfe879aca6a5c8c29336b243de)
 
 ## Alinhamento de fusos
 
@@ -13,6 +13,24 @@ No Chromium em UTC e Manaus, a Agenda separou domingo, 31/12/2028 às 23h30, de 
 Na revisão do PR, as seis visões da Agenda, a reserva pública e a conferência diária foram verificadas novamente com o Supabase local na `00036`. Passaram 147 testes da aplicação, 17 testes SQL e o build. O lint registrou 13 avisos e zero erros. A rodada complementar no Chromium em UTC usou uma barbearia em Manaus. Foram verificados o próximo atendimento no Dashboard e seu atalho, a criação no balcão, as folgas e o painel de aprovação, os históricos de clientes e profissionais, as reservas e promoções na área do cliente, a mudança de competência no Financeiro, a edição de lançamentos, as comissões e as despesas recorrentes. Na reserva pública em Manaus, a retomada após login preservou as escolhas e recuperou conflitos de horário durante o login e no envio. O console administrativo foi conferido com a referência de São Paulo na auditoria e no indicador mensal.
 
 A edição de promoções passou a preservar a vigência já gravada quando os campos de início e fim mantêm os horários exibidos. O teste reproduziu a perda de segundos e microssegundos ao editar apenas a descrição e confirmou que a correção preserva o instante original. A revisão do [PR #15](https://github.com/dMT-ops/cuthub/pull/15) confirmou no Chromium em UTC, com Supabase local na migração `00036`, que editar só a descrição preserva os segundos e microssegundos de início e término de uma promoção em Manaus.
+
+## Fase 15.1 — detalhes e cancelamento da própria reserva
+
+A migração `00037` adiciona os serviços e preços registrados à consulta do
+titular. O cliente pode cancelar uma reserva futura pendente ou confirmada.
+A operação conserva o registro, libera a vaga e evita duplicar o aviso em
+reenvios. A Agenda rejeita uma mudança de status baseada no estado anterior
+ao cancelamento. Os lembretes de comparecimento usam apenas reservas confirmadas.
+
+No Chromium com emulação de iPhone e navegador em UTC, uma reserva fictícia
+das 23h30 em Manaus exibiu o horário, os serviços e o valor registrado.
+Simulamos a perda da resposta após a gravação. O reenvio retornou sucesso,
+o aviso ao profissional não duplicou e o cancelamento permaneceu no histórico
+após recarregar. A suíte SQL com Supabase local confirmou a reocupação da vaga
+por outra conta e a proteção de titularidade. Os dados de teste foram removidos.
+Na revisão do [PR #16](https://github.com/dMT-ops/cuthub/pull/16), o fluxo móvel
+e as suítes foram executados novamente. Passaram 147 testes da aplicação,
+32 testes SQL e o build. A migração `00037` foi aplicada apenas no ambiente local.
 
 ## Entregas recentes
 
@@ -46,11 +64,12 @@ SQL dessa revisão e o build.
 
 ## Ponto de pausa e publicação
 
-O ambiente de desenvolvimento local está na migração `00036`. A situação
-das migrações `00033` a `00036` em produção permanece sem verificação. Ao retomar
+O ambiente de desenvolvimento local está na migração `00037`. A situação
+das migrações `00033` a `00037` em produção permanece sem verificação. Ao retomar
 a publicação, confira o histórico do banco de destino e aplique as migrações
 pendentes em ordem. O frontend da reserva pública depende das funções
-introduzidas em `00034` e `00035` e das visões da `00036`. Consulte a [validação local](../../README.md#validação)
+introduzidas em `00034` e `00035` e das visões da `00036`. A consulta dos
+detalhes e o cancelamento da própria reserva dependem da `00037`. Consulte a [validação local](../../README.md#validação)
 para repetir os testes antes de publicar.
 
 ## Validações anteriores
@@ -96,6 +115,8 @@ original. O percentual de Promoções foi medido novamente nos dois temas
 nesse mesmo checkout. A verificação em produção está pendente.
 
 ## Pendências de produto e interface
+
+O [plano de produto](PRODUCT_ROADMAP.md) registra os detalhes e o cancelamento da própria reserva como fase 15.1 e propõe a remarcação pelo cliente em seguida. Consulte a [matriz de funcionalidades](FEATURE_MATRIX.md) para lacunas por perfil e as [decisões de produto](PRODUCT_DECISIONS.md) para o escopo e as escolhas abertas.
 
 - Continuar a revisão de contraste nas demais telas. Já foram medidos nos dois temas o selo de Promoções, os três percentuais da Agenda e os controles de data da Agenda e do Financeiro.
 - Definir quando uma barbearia recém-criada pode aparecer no catálogo com perfil vazio.

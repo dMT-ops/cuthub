@@ -1,0 +1,24 @@
+# CutHub — matriz de funcionalidades
+
+Referência inicial: `882d848`, branch `feat/fase-implantacao`. **Disponível** indica cobertura identificada na revisão do projeto. **Parcial** indica um fluxo com lacuna conhecida. **Não encontrado** se limita ao material inspecionado. Os papéis abaixo descrevem os fluxos citados, sujeitos ao vínculo da conta com a loja ou com a reserva. A matriz descreve o repositório. As evidências de testes e a situação de produção ficam no [estado atual](PROJECT_STATUS.md).
+
+| Área | Papéis | Cobertura | Próxima lacuna | Evidência |
+|---|---|---|---|---|
+| Conta | Cliente, dono, equipe | Parcial | Recuperar senha e verificar a continuidade da criação de loja após confirmação de e-mail | [Login](../../src/pages/Login.tsx), [Cadastro](../../src/pages/Cadastro.tsx) |
+| Publicação da loja | Dono, visitante | Parcial | Checklist de prontidão, fuso configurável e distinção entre rascunho, link e catálogo | [Configurações da loja](../../src/components/configuracoes/BarbeariaForm.tsx), [consulta por slug](../../src/services/catalogo.service.ts), [00036](../../supabase/migrations/00036_fuso_nas_visoes_publicas.sql) |
+| Reserva pública | Visitante na escolha, cliente autenticado no envio | Disponível | Retomar também após criar conta e concluir a primeira reserva sem ajuda | [Reserva pública](../../src/pages/publico/AgendarNaBarbearia.tsx), [README](../../README.md) |
+| Meus agendamentos | Cliente vinculado | Detalhes e cancelamento validados localmente na fase 15.1 | Remarcar a própria reserva futura | [Meus agendamentos](../../src/pages/cliente/MeusAgendamentos.tsx), [00037](../../supabase/migrations/00037_detalhes_e_cancelamento_da_reserva.sql) |
+| Agenda | Dono, gerente, profissional conforme acesso | Disponível | Atualizar outras sessões abertas e facilitar encaixes e transferência de atendimento | [Agenda](../../src/pages/dashboard/agenda/AgendaHome.tsx), [consultas](../../src/hooks/useAgendamentos.ts) |
+| Jornada e folgas | Profissional e gestão conforme acesso | Parcial | Fechamento geral com identificação de reservas afetadas e regras de antecedência | [Folgas](../../src/components/agenda/FolgasDialog.tsx), [grade](../../src/lib/disponibilidade.ts) |
+| Serviços e equipe | Gestão, visitante na seleção | Parcial | Restringir serviços por profissional na grade e no servidor | [Escolha de serviços e profissional](../../src/pages/publico/AgendarNaBarbearia.tsx), [00035](../../supabase/migrations/00035_revisao_preco_duracao_reserva.sql) |
+| Ficha e recorrência | Gestão e cliente nas áreas respectivas | Parcial | Aproximar histórico e próximo retorno, com tratamento de registros duplicados quando necessário | [Cadastro de cliente](../../src/components/clientes/ClienteFormDialog.tsx), [Meus agendamentos](../../src/pages/cliente/MeusAgendamentos.tsx) |
+| Avisos | Cliente, profissional e gestão conforme evento | Parcial | Na fase 15.1, lembretes de comparecimento passam a exigir confirmação. Entrega externa não encontrada | [Sino](../../src/hooks/useNotificacoes.ts), [00032](../../supabase/migrations/00032_vinculo_em_todas_e_alarme_do_cron.sql) |
+| Caixa e conferência | Dono e gerente, caixa restrito para profissional | Parcial | Capturar forma e data real do recebimento no lançamento vinculado, com correção rastreável | [Atendimentos a lançar](../../src/components/financeiro/AtendimentosAReceber.tsx), [Conferência diária](../../src/components/financeiro/ConferenciaDiaria.tsx) |
+| Comissões | Gestão na apuração e no pagamento | Parcial | Preservar taxa aplicada e distinguir erro de consulta de ausência de receitas | [Financeiro](../../src/pages/dashboard/Financeiro.tsx), [apuração](../../src/services/financeiro.service.ts) |
+| Produtos e promoções | Gestão na edição, visitante ou cliente na consulta | Parcial | Vincular estoque à venda e explicitar quando o desconto é aplicado ao valor cobrado | [Vitrine](../../src/pages/publico/PerfilBarbearia.tsx), [reserva pública](../../src/pages/publico/AgendarNaBarbearia.tsx) |
+| Gestão de acesso | Dono e gerente conforme política | Disponível | Convites e transferência de responsabilidade com histórico | [Acessos](../../src/components/configuracoes/AcessosSection.tsx) |
+| Administração | Admin da plataforma | Disponível | Fluxo de suporte e auditoria operacional por loja | [Rotas](../../src/App.tsx), [00021](../../supabase/migrations/00021_auditoria_e_suspensao.sql) |
+| Privacidade e saída de dados | Titular, gestão e suporte | Não encontrado como fluxo completo | Canal de solicitação, exportação autorizada e regras de retenção | [Decisões de produto](PRODUCT_DECISIONS.md) |
+| Cobrança do SaaS | Dono e administração | Planejada em rascunho histórico | Definir teste, preço, inadimplência, cancelamento e reativação | [Fase 13 histórica](../10-fases/FASE-13_onboarding_e_assinatura.md) |
+
+Consulte o [plano de produto](PRODUCT_ROADMAP.md) para a ordem de implementação.

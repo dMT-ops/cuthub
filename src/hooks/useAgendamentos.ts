@@ -52,9 +52,9 @@ export function useAgendamentos(barbeariaId: string | null, inicio?: string, fim
   });
 
   const atualizarStatusMutation = useMutation({
-    mutationFn: ({ id, status }: { id: string; status: StatusAgendamento }) => 
-      agendamentosService.atualizarStatus(id, status),
-    onSuccess: invalidarAgenda,
+    mutationFn: ({ id, statusEsperado, status }: { id: string; statusEsperado: StatusAgendamento; status: StatusAgendamento }) =>
+      agendamentosService.atualizarStatus(id, statusEsperado, status),
+    onSettled: invalidarAgenda,
   });
 
   const excluirMutation = useMutation({
@@ -65,7 +65,7 @@ export function useAgendamentos(barbeariaId: string | null, inicio?: string, fim
   const cancelarMutation = useMutation({
     mutationFn: ({ id, canceladoPorId }: { id: string; canceladoPorId: string }) => 
       agendamentosService.cancelar(id, canceladoPorId),
-    onSuccess: invalidarAgenda,
+    onSettled: invalidarAgenda,
   });
 
   return {

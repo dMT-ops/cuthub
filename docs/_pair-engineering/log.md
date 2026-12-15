@@ -2260,3 +2260,26 @@ Nenhum cenário gravou antes do novo aceite. Também repeti os testes de
 perda de resposta, reenvio simultâneo e isolamento por conta. Os dados
 temporários foram removidos. Passaram 141 testes da aplicação, seis
 verificações SQL e o build. O lint apresentou 13 avisos e zero erros.
+
+
+## Planejamento de produto após o PR #15
+
+O plano, a matriz de funcionalidades e as decisões de produto passam a
+integrar o índice da documentação. A primeira entrega proposta cobre consulta
+dos detalhes e cancelamento pelo cliente em Meus agendamentos. A entrega
+seguinte cobre remarcação pelo cliente. A revisão usou o commit 882d848 como
+referência e o trabalho desta rodada se limita à documentação.
+
+
+## Fase 15.1 — detalhes e cancelamento da reserva
+
+A migração 00037 mantém os detalhes da reserva restritos ao titular e
+permite cancelar um agendamento futuro, pendente ou confirmado. A
+operação verifica o horário exibido e o estado atual antes de alterar a
+reserva. A Agenda protege a mudança de status contra uma atualização
+concorrente. O lembrete de comparecimento requer confirmação.
+
+No Supabase local, outra conta reservou a vaga liberada. O cenário
+móvel em Chromium UTC exibiu uma reserva fictícia às 23h30 de Manaus e
+recuperou a perda da resposta do cancelamento sem duplicar o aviso.
+As verificações SQL fizeram rollback e os dados do navegador foram removidos.
