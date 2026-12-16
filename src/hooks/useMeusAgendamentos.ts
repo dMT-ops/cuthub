@@ -1,4 +1,4 @@
-import { useMemo } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 import { useQuery } from '@tanstack/react-query';
 import { supabase } from '@/lib/supabase';
 import { useAuth } from '@/lib/auth/AuthContext';
@@ -26,11 +26,17 @@ const EM_ABERTO = ['pendente', 'confirmado', 'em_atendimento'];
 export function useMeusAgendamentos() {
   const { user } = useAuth();
 
-  // Congela o instante da montagem, como `useDashboard` já faz. `Date.now()`
-  // durante o render é impuro: o corte entre "próximos" e "passados" mudaria a
-  // cada re-render, e um agendamento na fronteira poderia pular de lista sem
-  // nada ter acontecido.
-  const agora = useMemo(() => new Date().getTime(), []);
+  // Mantém a lista e os rótulos de dia atualizados enquanto a tela fica aberta.
+  const [agora, setAgora] = useState(Date.now);
+  useEffect(() => {
+    const atualizar = () => setAgora(Date.now());
+    const intervalo = window.setInterval(atualizar, 30_000);
+    window.addEventListener('focus', atualizar);
+    return () => {
+      window.clearInterval(intervalo);
+      window.removeEventListener('focus', atualizar);
+    };
+  }, []);
 
   const query = useQuery({
     queryKey: ['meus_agendamentos', user?.id],
@@ -73,6 +79,9 @@ export function useMeusAgendamentos() {
     proximo,
     isLoading: query.isLoading,
     isError: query.isError,
-    error: query.error,
+    agora,
+    isPaused: query.isPaused,
+    isFetching: query.isFetching,
+    refetch: query.refetch,
   };
 }

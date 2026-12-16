@@ -33,6 +33,11 @@ Se você já fechou ou recarregou a página, confira **Meus agendamentos** antes
 
 ### Consultar e cancelar a própria reserva
 
+**Minha conta** e **Meus agendamentos** mostram a situação da reserva em
+português. Os destaques **Hoje** e **Amanhã** seguem o fuso de cada barbearia.
+Se a consulta falhar, use **Tentar de novo** para recarregar as reservas.
+Se estiver sem conexão, aguarde a reconexão.
+
 Em **Meus agendamentos**, abra **Ver detalhes** para consultar os serviços, o
 valor registrado e a duração reservada. Cada horário aparece no fuso da
 barbearia. **Aguardando confirmação** indica que a barbearia ainda precisa

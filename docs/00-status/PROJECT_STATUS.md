@@ -1,8 +1,8 @@
 # CutHub — estado atual
 
-- **Revisão documental:** 2026-12-15
+- **Revisão documental:** 2026-12-16
 - **Branch padrão:** `feat/fase-implantacao`
-- **Revisão de código de referência:** [`213c2bc`](https://github.com/dMT-ops/cuthub/commit/213c2bc4960e37251b02e2eb96f7ec4404e9a3e6)
+- **Revisão de código de referência:** [`489b5f0`](https://github.com/dMT-ops/cuthub/commit/489b5f0cb493cdea2d0de59ec4e517531a2db34f)
 
 ## Alinhamento de fusos
 
@@ -13,6 +13,20 @@ No Chromium em UTC e Manaus, a Agenda separou domingo, 31/12/2028 às 23h30, de 
 Na revisão do PR, as seis visões da Agenda, a reserva pública e a conferência diária foram verificadas novamente com o Supabase local na `00036`. Passaram 147 testes da aplicação, 17 testes SQL e o build. O lint registrou 13 avisos e zero erros. A rodada complementar no Chromium em UTC usou uma barbearia em Manaus. Foram verificados o próximo atendimento no Dashboard e seu atalho, a criação no balcão, as folgas e o painel de aprovação, os históricos de clientes e profissionais, as reservas e promoções na área do cliente, a mudança de competência no Financeiro, a edição de lançamentos, as comissões e as despesas recorrentes. Na reserva pública em Manaus, a retomada após login preservou as escolhas e recuperou conflitos de horário durante o login e no envio. O console administrativo foi conferido com a referência de São Paulo na auditoria e no indicador mensal.
 
 A edição de promoções passou a preservar a vigência já gravada quando os campos de início e fim mantêm os horários exibidos. O teste reproduziu a perda de segundos e microssegundos ao editar apenas a descrição e confirmou que a correção preserva o instante original. A revisão do [PR #15](https://github.com/dMT-ops/cuthub/pull/15) confirmou no Chromium em UTC, com Supabase local na migração `00036`, que editar só a descrição preserva os segundos e microssegundos de início e término de uma promoção em Manaus.
+
+## Consulta de reservas na área do cliente
+
+**Minha conta** e **Meus agendamentos** compartilham os rótulos de situação
+e a recuperação de falhas com **Tentar de novo**. Os destaques **Hoje** e
+**Amanhã** usam o fuso da barbearia nas próximas reservas. A tela recalcula
+o dia e a divisão entre reservas futuras e histórico a cada 30 segundos e
+ao recuperar o foco, sem nova consulta periódica.
+
+No Chromium com tela móvel em UTC e Supabase local na `00038`, uma falha
+simulada na consulta de **Meus agendamentos** exibiu o botão. Após remover
+a falha, o clique recuperou a lista. Às 23h10 em Manaus, a reserva das
+23h30 indicava **Hoje** e a das 00h30, **Amanhã**. Às 00h05, ao retomar o
+foco, a segunda passou a indicar **Hoje**. Sem migração adicional.
 
 ## Fase 15.2 — remarcação da própria reserva
 

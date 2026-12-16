@@ -2296,3 +2296,14 @@ No Supabase local e no Chromium móvel, reproduzimos a ocupação da
 vaga após a consulta e confirmamos a preservação do horário original.
 O reenvio para uma vaga alternativa já gravada não duplicou o aviso.
 Os dados de teste foram removidos.
+
+## 2026-12-16 — Consulta de reservas do cliente [Codex]
+
+Minha conta e Meus agendamentos usam o mesmo componente para a situação
+da reserva, o dia relativo no fuso da barbearia e a recuperação da consulta.
+O relógio local da tela atualiza também a separação do histórico.
+
+No Chromium móvel em UTC com Supabase local na 00038, validamos a nova
+tentativa na lista e a virada do dia em Manaus com reservas fictícias
+às 23h30 e 00h30. Os registros de teste foram removidos e o fuso restaurado.
+Passaram os 147 testes e o build. O lint manteve 13 avisos e nenhum erro.

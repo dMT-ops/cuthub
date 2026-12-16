@@ -1,3 +1,4 @@
+import { FalhaAgendamentos, SituacaoReserva } from '@/components/cliente/ResumoAgendamento';
 import { TZDate } from '@date-fns/tz';
 import { Link } from 'react-router-dom';
 import { format } from 'date-fns';
@@ -23,7 +24,7 @@ const ATALHOS = [
 
 export default function MinhaConta() {
   const { perfil } = useAuth();
-  const { proximo, isLoading, isError, error } = useMeusAgendamentos();
+  const { proximo, isLoading, isError, agora, isPaused, isFetching, refetch } = useMeusAgendamentos();
   const { favoritos } = useFavoritos();
   const { barbearias } = useCatalogo();
 
@@ -84,10 +85,8 @@ export default function MinhaConta() {
       <section>
         <h2 className="mb-3 text-sm font-medium text-muted-foreground">Próximo agendamento</h2>
 
-        {isError ? (
-          <div className="rounded-xl border border-dashed p-6 text-sm text-destructive">
-            {(error as Error)?.message || 'Não foi possível carregar seus agendamentos.'}
-          </div>
+        {isError || isPaused ? (
+          <FalhaAgendamentos isPaused={isPaused} isFetching={isFetching} refetch={refetch} />
         ) : isLoading ? (
           <Skeleton className="h-28 w-full rounded-xl" />
         ) : !proximo ? (
@@ -115,7 +114,7 @@ export default function MinhaConta() {
                   {proximo.profissional_nome ? ` · com ${proximo.profissional_nome}` : ''}
                 </p>
               </div>
-              {proximo.status && <Badge variant="secondary">{proximo.status}</Badge>}
+              <SituacaoReserva reserva={proximo} agora={agora} />
             </div>
 
             {proximo.barbearia_slug && (
