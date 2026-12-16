@@ -1,3 +1,4 @@
+import { FalhaAgendamentos, SituacaoReserva } from '@/components/cliente/ResumoAgendamento';
 import { useMutation, useQueryClient } from '@tanstack/react-query';
 import { toast } from 'sonner';
 import { z } from 'zod';
@@ -24,14 +25,6 @@ import type { Database } from '@/types/database.types';
 
 type MeuAgendamento = Database['public']['Views']['meus_agendamentos']['Row'];
 
-const ROTULO_STATUS: Record<Database['public']['Enums']['status_agendamento'], string> = {
-  pendente: 'Aguardando confirmação',
-  confirmado: 'Confirmado',
-  em_atendimento: 'Em atendimento',
-  concluido: 'Concluído',
-  cancelado: 'Cancelado',
-  faltou: 'Não compareceu',
-};
 const servicosRegistrados = z.array(z.object({
   nome: z.string().nullable(),
   preco_cobrado: z.number(),
@@ -98,7 +91,7 @@ function CancelarReserva({ id, inicio, horario, aoCancelar }: {
   );
 }
 
-function Linha({ a, repetivel }: { a: MeuAgendamento; repetivel: boolean }) {
+function Linha({ a, repetivel, agora }: { a: MeuAgendamento; repetivel: boolean; agora?: number }) {
   const navigate = useNavigate();
   const atualizarAgendas = useAtualizarAgendas();
   const horario = a.data_hora && a.fuso_horario
@@ -123,7 +116,7 @@ function Linha({ a, repetivel }: { a: MeuAgendamento; repetivel: boolean }) {
         </p>
       </div>
 
-      {a.status && <Badge variant="secondary">{ROTULO_STATUS[a.status]}</Badge>}
+      <SituacaoReserva reserva={a} agora={agora} />
 
       {a.barbearia_id && a.id && (
         <BotaoFavorito
@@ -190,15 +183,13 @@ function Linha({ a, repetivel }: { a: MeuAgendamento; repetivel: boolean }) {
 }
 
 export default function MeusAgendamentos() {
-  const { proximos, passados, isLoading, isError, error } = useMeusAgendamentos();
+  const { proximos, passados, isLoading, isError, agora, isPaused, isFetching, refetch } = useMeusAgendamentos();
 
-  if (isError) {
+  if (isError || isPaused) {
     return (
-      <div className="rounded-xl border border-dashed p-8 text-center">
-        <h1 className="mb-1 text-lg font-semibold">Não foi possível carregar</h1>
-        <p className="text-sm text-muted-foreground">
-          {(error as Error)?.message || 'Erro desconhecido.'}
-        </p>
+      <div className="space-y-4">
+        <h1 className="text-2xl font-bold tracking-tight">Meus agendamentos</h1>
+        <FalhaAgendamentos isPaused={isPaused} isFetching={isFetching} refetch={refetch} />
       </div>
     );
   }
@@ -235,7 +226,7 @@ export default function MeusAgendamentos() {
               <h2 className="mb-3 text-sm font-medium text-muted-foreground">Próximos</h2>
               <ul className="divide-y rounded-lg border">
                 {proximos.map((a) => (
-                  <Linha key={a.id} a={a} repetivel={false} />
+                  <Linha key={a.id} a={a} repetivel={false} agora={agora} />
                 ))}
               </ul>
             </section>
