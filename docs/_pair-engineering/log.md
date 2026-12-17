@@ -2307,3 +2307,11 @@ No Chromium móvel em UTC com Supabase local na 00038, validamos a nova
 tentativa na lista e a virada do dia em Manaus com reservas fictícias
 às 23h30 e 00h30. Os registros de teste foram removidos e o fuso restaurado.
 Passaram os 147 testes e o build. O lint manteve 13 avisos e nenhum erro.
+
+## 2026-12-17 — Fase 15.3.1 [Codex]
+
+A validação por PR separa aplicação e banco. Em uma cópia limpa sem
+.env.local, a importação do cliente Supabase exigiu variáveis de teste.
+O job usa valores fictícios somente no Vitest. As suítes de reserva agora
+criam horários após o feriado do seed, que interferiu em três suítes na
+base local já existente. Passaram 147 testes da aplicação e 47 do banco.

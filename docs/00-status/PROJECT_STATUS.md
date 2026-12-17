@@ -1,8 +1,18 @@
 # CutHub — estado atual
 
-- **Revisão documental:** 2026-12-16
+- **Revisão documental:** 2026-12-17
 - **Branch padrão:** `feat/fase-implantacao`
-- **Revisão de código de referência:** [`489b5f0`](https://github.com/dMT-ops/cuthub/commit/489b5f0cb493cdea2d0de59ec4e517531a2db34f)
+- **Revisão de código de referência:** [`226ee68`](https://github.com/dMT-ops/cuthub/commit/226ee683800479d7d6c965a1f9d32c96fbb17742)
+
+## Fase 15.3.1 — validação automática
+
+O [workflow de integração contínua](../../.github/workflows/ci.yml) separa
+a validação da aplicação e os testes do banco em dois jobs. A configuração
+e a reprodução local estão no [README](../../README.md#integração-contínua).
+As reservas fictícias das quatro suítes que consultam disponibilidade usam
+uma data 14 dias à frente para evitar o feriado geral da migração 00008.
+A validação local passou com 147 testes da aplicação e 47 testes SQL.
+O lint registrou 13 avisos e o build passou. A CI não altera produção.
 
 ## Alinhamento de fusos
 

@@ -174,13 +174,20 @@ npm run build
 
 O build executa `tsc -b` antes de gerar o bundle. Para conferir alterações de interface, abra o fluxo no navegador com o Supabase local.
 
-Com o Supabase local iniciado e os dados de demonstração carregados, execute as suítes SQL dos avisos de remarcação, da recuperação de reservas e da revisão de preço e duração. As suítes desfazem os dados de teste ao terminar.
+Com o Supabase local iniciado e os dados de demonstração carregados, execute todas as suítes SQL. Elas desfazem os dados de teste ao terminar.
 
 ```bash
-npx supabase test db supabase/tests/aviso_unico_de_remarcacao.sql
-npx supabase test db supabase/tests/reserva_publica_idempotente.sql
-npx supabase test db supabase/tests/revisao_preco_duracao_reserva.sql
+npx supabase test db --local supabase/tests/*.sql
 ```
+
+### Integração contínua
+
+O [GitHub Actions](.github/workflows/ci.yml) executa duas verificações em paralelo a cada PR e push em `feat/fase-implantacao`. Também aceita execução manual pela aba **Actions** após a integração na branch padrão.
+
+- **Aplicação** usa Node.js 24, instala as dependências com `npm ci` e executa lint, testes, TypeScript e build. Só a etapa de testes recebe uma URL local e uma chave fictícia para inicializar o cliente Supabase.
+- **Migrações e testes SQL** usa Supabase CLI 2.119.0. Em um ambiente descartável, `supabase db start` cria o banco com as migrações e o seed. O comando acima executa os arquivos pgTAP em `supabase/tests/*.sql`. Adicione novas suítes nessa pasta.
+
+O workflow não publica a aplicação nem usa credenciais de produção. Para exigir as duas verificações antes do merge, configure a regra da branch padrão no GitHub.
 
 ## Estrutura
 

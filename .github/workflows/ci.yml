@@ -1,0 +1,54 @@
+name: Validação do CutHub
+
+on:
+  pull_request:
+  push:
+    branches: [feat/fase-implantacao]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
+jobs:
+  app:
+    name: Aplicação
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v6
+        with:
+          node-version: 24
+          cache: npm
+      - run: npm ci
+      - run: npm run lint
+      - name: Testes da aplicação
+        # O cliente é inicializado na importação. Os testes usam dados simulados.
+        env:
+          VITE_SUPABASE_URL: http://127.0.0.1:54321
+          VITE_SUPABASE_ANON_KEY: local-test-only
+        run: npm test
+      - name: TypeScript e build
+        run: npm run build
+
+  database:
+    name: Migrações e testes SQL
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          persist-credentials: false
+      - uses: supabase/setup-cli@689adcfb80d947100a1eab127289b97d1fb07b13 # v3.2.0
+        with:
+          version: 2.119.0
+      - name: Criar banco local com migrações e seed
+        run: supabase db start
+      - name: Executar suítes pgTAP
+        run: supabase test db --local supabase/tests/*.sql
