@@ -7,7 +7,8 @@ SELECT plan(7);
 CREATE TEMP TABLE pedido_teste AS
 SELECT gen_random_uuid() AS tentativa_id, gen_random_uuid() AS profissional_id,
        c.barbearia_id, c.usuario_id, s.id AS servico_id,
-       ((now() AT TIME ZONE 'America/Sao_Paulo')::date + 2 + time '10:00')
+       -- O feriado geral da 00008 termina 11 dias após o seed.
+       ((now() AT TIME ZONE 'America/Sao_Paulo')::date + 14 + time '10:00')
          AT TIME ZONE 'America/Sao_Paulo' AS inicio
   FROM cliente c JOIN auth.users u ON u.id = c.usuario_id
   JOIN servico s ON s.barbearia_id = c.barbearia_id AND s.status = 'ativo'

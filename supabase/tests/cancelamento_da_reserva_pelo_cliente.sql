@@ -11,7 +11,8 @@ SELECT gen_random_uuid() AS reserva, gen_random_uuid() AS pendente,
        c.id AS cliente, c.usuario_id, c.barbearia_id,
        (SELECT id FROM auth.users WHERE email = 'barbeiro@cuthub.com') AS profissional_usuario,
        (SELECT id FROM auth.users WHERE email = 'ownerb@cuthub.com') AS outro_usuario,
-       date_trunc('day', now(), 'America/Sao_Paulo') + interval '2 days 13 hours' AS inicio
+       -- O feriado geral da 00008 termina 11 dias após o seed.
+       date_trunc('day', now(), 'America/Sao_Paulo') + interval '14 days 13 hours' AS inicio
   FROM cliente c JOIN auth.users u ON u.id = c.usuario_id
  WHERE u.email = 'cliente@cuthub.com'
    AND c.barbearia_id = 'b1b1b1b1-e5f6-7a8b-9c0d-1e2f3a4b5c6d';
