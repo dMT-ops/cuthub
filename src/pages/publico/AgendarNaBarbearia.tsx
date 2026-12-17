@@ -16,7 +16,6 @@ import { useMeusAgendamentos } from '@/hooks/useMeusAgendamentos';
 import {
   agendamentoPublicoService, HorarioPublicoIndisponivel, OfertaDeReservaAlterada, ResultadoDeReservaIncerto,
 } from '@/services/agendamentoPublico.service';
-import { gerarHorariosDisponiveis } from '@/lib/disponibilidade';
 import { lerRetomadaDeReserva } from '@/lib/agendamento-retomada';
 import type { OfertaDeReserva } from '@/lib/oferta-reserva';
 
@@ -130,24 +129,16 @@ function FormularioDeReserva({ slug }: { slug: string | undefined }) {
   const selecaoValida = !!profissionalEfetivo &&
     perfil?.profissionais.some((p) => p.id === profissionalEfetivo) &&
     servicosEscolhidos.length > 0 && servicosEscolhidos.length === servicoIds.length;
-  const ocupacao = useQuery({
-    queryKey: ['ocupacao_publica', profissionalEfetivo, dia.toISOString()],
-    queryFn: () => agendamentoPublicoService.obterOcupacao(profissionalEfetivo!, dia),
-    enabled: !!fuso && !!selecaoValida,
-    refetchOnMount: retomada ? 'always' : undefined,
+  const consultaDeHorarios = (minutos: number) => ({
+    queryKey: ['ocupacao_publica', profissionalEfetivo, format(dia, 'yyyy-MM-dd'), fuso, minutos],
+    queryFn: () => agendamentoPublicoService.horarios(profissionalEfetivo!, dia, minutos),
+    staleTime: 0,
   });
-
-  const horarios = useMemo(() => {
-    if (!ocupacao.data || duracaoTotal <= 0) return [];
-    // Mesma função pura que o painel usa para gerar a grade — sem duplicar a
-    // regra de disponibilidade do lado de fora.
-    return gerarHorariosDisponiveis({
-      dia,
-      jornada: ocupacao.data.jornada,
-      ocupados: ocupacao.data.ocupados,
-      duracaoMinutos: duracaoTotal,
-    });
-  }, [ocupacao.data, dia, duracaoTotal]);
+  const ocupacao = useQuery({
+    ...consultaDeHorarios(duracaoTotal),
+    enabled: !!fuso && selecaoValida && duracaoTotal > 0,
+  });
+  const horarios = (ocupacao.data ?? []).map((inicio) => new TZDate(inicio, fuso ?? 'UTC'));
 
   const queryClient = useQueryClient();
 
@@ -226,20 +217,15 @@ function FormularioDeReserva({ slug }: { slug: string | undefined }) {
             return item ? { ...s, preco: item.precoCentavos / 100, duracao_minutos: item.duracaoMinutos } : s;
           }),
         }));
-        const consulta = await ocupacao.refetch();
         const novaDuracao = Object.values(err.oferta).reduce((t, s) => t + s.duracaoMinutos, 0);
-        const horarioCabe = consulta.isSuccess && gerarHorariosDisponiveis({
-          dia,
-          jornada: consulta.data.jornada,
-          ocupados: consulta.data.ocupados,
-          duracaoMinutos: novaDuracao,
-        }).some((h) => h.getTime() === horario.getTime());
+        const vagas = await queryClient.fetchQuery(consultaDeHorarios(novaDuracao)).catch(() => null);
+        const horarioCabe = vagas?.some((inicio) => Date.parse(inicio) === horario.getTime());
         if (horarioCabe) {
           setAviso('Confira os novos dados antes de confirmar.');
         } else {
           setHorario(null);
           setPasso('horario');
-          setAviso(consulta.isError
+          setAviso(vagas === null
             ? 'Verifique a disponibilidade antes de escolher o horário novamente.'
             : 'O horário escolhido não comporta a reserva atual. Escolha outro horário.');
         }

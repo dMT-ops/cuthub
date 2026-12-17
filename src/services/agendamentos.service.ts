@@ -4,7 +4,6 @@ import { addMinutes, parseISO, formatISO } from 'date-fns';
 import { TZDate } from '@date-fns/tz';
 
 import { disponibilidadeService } from './disponibilidade.service';
-import { gerarHorariosDisponiveis } from '@/lib/disponibilidade';
 
 type Agendamento = Database['public']['Tables']['agendamento']['Row'];
 type AgendamentoInsert = Database['public']['Tables']['agendamento']['Insert'];
@@ -36,13 +35,9 @@ export const agendamentosService = {
     if (!profissionalId) throw new Error('Profissional indisponível.');
     const duracao = Date.parse(agendamento.data_hora_fim) - Date.parse(agendamento.data_hora);
     const diaNaBarbearia = new TZDate(inicio.getTime(), fusoHorario);
-    const ocupacao = await disponibilidadeService.obterOcupacaoDoDia(barbeariaId, profissionalId, diaNaBarbearia);
-    const horarios = gerarHorariosDisponiveis({
-      dia: diaNaBarbearia,
-      jornada: ocupacao.jornada,
-      ocupados: ocupacao.ocupados.filter(o => o.agendamentoId !== agendamento.id),
-      duracaoMinutos: duracao / 60000,
-    });
+    const { horarios } = await disponibilidadeService.consultar(
+      barbeariaId, profissionalId, diaNaBarbearia, duracao / 60000, agendamento.id
+    );
     if (!horarios.some(h => h.getTime() === inicio.getTime())) throw new Error('Horário indisponível.');
 
     const { data, error } = await supabase.from('agendamento')

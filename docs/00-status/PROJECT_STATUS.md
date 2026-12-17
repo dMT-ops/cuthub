@@ -2,7 +2,24 @@
 
 - **Revisão documental:** 2026-12-17
 - **Branch padrão:** `feat/fase-implantacao`
-- **Revisão de código de referência:** [`226ee68`](https://github.com/dMT-ops/cuthub/commit/226ee683800479d7d6c965a1f9d32c96fbb17742)
+- **Revisão de código de referência:** [`48d5fe3`](https://github.com/dMT-ops/cuthub/commit/48d5fe3bad5e91b3902519ab2211d101cc5fa544)
+
+## Fase 15.3.2 — disponibilidade e reserva
+
+A [00039](../../supabase/migrations/00039_disponibilidade_unificada.sql)
+centraliza as vagas em `reserva_privada.vagas`. A grade pública usa
+`horarios_para_reservar`, a Agenda usa `horarios_do_balcao` e a remarcação do
+cliente continua usando `horarios_para_remarcar`. O balcão revalida inserções
+e mudanças de horário pelo papel autenticado. A restrição de sobreposição
+continua decidindo disputas de gravação. A revisão geral dos papéis e a
+autoria do cancelamento continuam pendentes.
+
+No Supabase local, 65 testes SQL passaram. A nova suíte cobre 18 casos.
+Duas confirmações concorrentes para a mesma vaga produziram uma reserva
+e um conflito 23P01. No Chromium em UTC, validamos a criação pelo balcão
+em Manaus, a retomada com disputa no login e no envio e a revisão de oferta
+com e sem espaço para a nova duração. Passaram 147 testes da aplicação e o
+build. O lint registrou 13 avisos.
 
 ## Fase 15.3.1 — validação automática
 
@@ -107,13 +124,13 @@ SQL dessa revisão e o build.
 
 ## Ponto de pausa e publicação
 
-O ambiente de desenvolvimento local está na migração `00038`. A situação
-das migrações `00033` a `00038` em produção permanece sem verificação. Ao retomar
+O ambiente de desenvolvimento local está na migração `00039`. A situação
+das migrações `00033` a `00039` em produção permanece sem verificação. Ao retomar
 a publicação, confira o histórico do banco de destino e aplique as migrações
 pendentes em ordem. O frontend da reserva pública depende das funções
 introduzidas em `00034` e `00035` e das visões da `00036`. A consulta dos
 detalhes e o cancelamento da própria reserva dependem da `00037`. A
-remarcação pelo cliente depende da `00038`. Consulte a [validação local](../../README.md#validação)
+remarcação pelo cliente depende da `00038`. As grades pública e do balcão exigem a `00039`. Consulte a [validação local](../../README.md#validação)
 para repetir os testes antes de publicar.
 
 ## Validações anteriores

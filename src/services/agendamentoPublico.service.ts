@@ -1,12 +1,6 @@
-import { addDays, startOfDay } from 'date-fns';
+import { format } from 'date-fns';
 import { supabase } from '@/lib/supabase';
-import type { Intervalo } from '@/lib/disponibilidade';
 import { lerOfertaDeReserva, type OfertaDeReserva } from '@/lib/oferta-reserva';
-
-export interface OcupacaoDoDia {
-  jornada: { hora_inicio: string; hora_fim: string }[];
-  ocupados: Intervalo[];
-}
 
 export interface PedidoDeAgendamento {
   barbeariaId: string;
@@ -40,38 +34,14 @@ export class OfertaDeReservaAlterada extends Error {
  * serviços, jornada e bloqueio e registram o resultado de cada tentativa.
  */
 export const agendamentoPublicoService = {
-  /**
-   * Jornada e intervalos ocupados de um profissional no dia.
-   *
-   * Devolve o mesmo formato de `disponibilidade.service.obterOcupacaoDoDia`, o
-   * que permite reaproveitar `gerarHorariosDisponiveis` — função pura já usada
-   * pelo painel — em vez de reimplementar a geração de horários.
-   */
-  async obterOcupacao(profissionalId: string, dia: Date): Promise<OcupacaoDoDia> {
-    const inicio = startOfDay(dia);
-    const fim = startOfDay(addDays(dia, 1));
-
-    const { data, error } = await supabase.rpc('ocupacao_publica', {
+  async horarios(profissionalId: string, dia: Date, minutos: number): Promise<string[]> {
+    const { data, error } = await supabase.rpc('horarios_para_reservar', {
       p_profissional_id: profissionalId,
-      p_dia_semana: dia.getDay(),
-      p_inicio: inicio.toISOString(),
-      p_fim: fim.toISOString(),
+      p_dia: format(dia, 'yyyy-MM-dd'),
+      p_minutos: minutos,
     });
-
-    if (error) throw new Error(`Falha ao consultar os horários: ${error.message}`);
-
-    const bruto = (data ?? {}) as {
-      jornada?: { hora_inicio: string; hora_fim: string }[];
-      ocupados?: { inicio: string; fim: string }[];
-    };
-
-    return {
-      jornada: bruto.jornada ?? [],
-      ocupados: (bruto.ocupados ?? []).map((o) => ({
-        inicio: new Date(o.inicio),
-        fim: new Date(o.fim),
-      })),
-    };
+    if (error) throw new Error('Não foi possível consultar os horários.');
+    return data ?? [];
   },
 
   async consultarTentativa(tentativaId: string): Promise<string | null> {
@@ -123,7 +93,7 @@ const HORARIOS_INVALIDOS: Array<[string, string]> = [
   ['agendamento_sem_sobreposicao', 'Este horário acabou de ser ocupado. Escolha outro.'],
   ['Escolha um horario no futuro', 'Escolha um horário no futuro.'],
   ['Horario fora da jornada', 'Este profissional não atende nesse horário.'],
-  ['Horario indisponivel nesta barbearia', 'Este horário não está disponível.'],
+  ['Horario indisponivel nesta barbearia', 'Este horário não está mais disponível. Escolha outro.'],
 ];
 
 const MENSAGENS: Array<[string, string]> = [

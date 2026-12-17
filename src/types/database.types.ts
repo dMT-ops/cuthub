@@ -855,6 +855,12 @@ isOneToOne: false
 "get_profissional_id_do_usuario":
 { Args: Record<PropertyKey, never>; Returns: string
                            },
+"horarios_do_balcao":
+{ Args: { p_barbearia_id: string; p_profissional_id: string; p_dia: string; p_minutos: number; p_agendamento_id?: string }; Returns: { sem_jornada: boolean; horarios: string[] }[]
+                           },
+"horarios_para_reservar":
+{ Args: { "p_profissional_id": string,"p_dia": string,"p_minutos": number }; Returns: string[]
+                           },
 "horarios_para_remarcar":
 { Args: { "p_agendamento_id": string,"p_dia": string }; Returns: (string)[]
                            },
