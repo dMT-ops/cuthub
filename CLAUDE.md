@@ -63,6 +63,9 @@ escopo que "passaram no tsc" — não passaram, não foram olhadas.
 
 ## 5. Git
 
+Mensagens de commit e títulos de PR seguem o formato `tipo(escopo): resumo curto`.
+Use um resumo em português que descreva a mudança, como `fix(auth): bloqueia contas suspensas`.
+
 Commits e PRs **sem linha de atribuição** — nada de `Co-Authored-By` nem rodapé
 de ferramenta. O histórico é assinado só pelo autor humano.
 

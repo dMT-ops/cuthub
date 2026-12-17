@@ -2,7 +2,23 @@
 
 - **Revisão documental:** 2026-12-17
 - **Branch padrão:** `feat/fase-implantacao`
-- **Revisão de código de referência:** [`48d5fe3`](https://github.com/dMT-ops/cuthub/commit/48d5fe3bad5e91b3902519ab2211d101cc5fa544)
+- **Revisão de código de referência:** [`ef85c4c`](https://github.com/dMT-ops/cuthub/commit/ef85c4c7fd9719d0de1fc164523a2a6e53f2897e)
+
+## Fase 15.3.3 — permissões e suspensão de contas
+
+A [00040](../../supabase/migrations/00040_permissoes_contas_suspensas.sql)
+restringe a gestão de acessos, os cadastros vinculados e o uso de dados
+privados por contas suspensas. As políticas restritivas complementam as
+permissões por loja. O aviso de suspensão usa a leitura do próprio perfil.
+A [matriz de acesso](../../README.md#permissões-e-suspensão-de-contas)
+descreve o comportamento esperado por papel.
+
+A validação local incluiu 36 novos testes SQL em duas barbearias, com
+101 verificações SQL no total. No Chromium móvel em UTC, uma conta fictícia
+já conectada viu o bloqueio ao recuperar o foco, continuou bloqueada após
+recarregar e recuperou a área do cliente na mesma sessão após reativação.
+Os dados de teste foram removidos. Passaram 150 testes da aplicação e o
+build. O lint manteve 13 avisos.
 
 ## Fase 15.3.2 — disponibilidade e reserva
 
@@ -11,8 +27,7 @@ centraliza as vagas em `reserva_privada.vagas`. A grade pública usa
 `horarios_para_reservar`, a Agenda usa `horarios_do_balcao` e a remarcação do
 cliente continua usando `horarios_para_remarcar`. O balcão revalida inserções
 e mudanças de horário pelo papel autenticado. A restrição de sobreposição
-continua decidindo disputas de gravação. A revisão geral dos papéis e a
-autoria do cancelamento continuam pendentes.
+continua decidindo disputas de gravação. A autoria do cancelamento no balcão continua pendente.
 
 No Supabase local, 65 testes SQL passaram. A nova suíte cobre 18 casos.
 Duas confirmações concorrentes para a mesma vaga produziram uma reserva
@@ -124,13 +139,13 @@ SQL dessa revisão e o build.
 
 ## Ponto de pausa e publicação
 
-O ambiente de desenvolvimento local está na migração `00039`. A situação
-das migrações `00033` a `00039` em produção permanece sem verificação. Ao retomar
+O ambiente de desenvolvimento local está na migração `00040`. A situação
+das migrações `00033` a `00040` em produção permanece sem verificação. Ao retomar
 a publicação, confira o histórico do banco de destino e aplique as migrações
 pendentes em ordem. O frontend da reserva pública depende das funções
 introduzidas em `00034` e `00035` e das visões da `00036`. A consulta dos
 detalhes e o cancelamento da própria reserva dependem da `00037`. A
-remarcação pelo cliente depende da `00038`. As grades pública e do balcão exigem a `00039`. Consulte a [validação local](../../README.md#validação)
+remarcação pelo cliente depende da `00038`. As grades pública e do balcão exigem a `00039`. A proteção de contas suspensas depende da `00040`. Consulte a [validação local](../../README.md#validação)
 para repetir os testes antes de publicar.
 
 ## Validações anteriores

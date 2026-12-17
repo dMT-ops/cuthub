@@ -10,13 +10,14 @@ Base da revisão inicial: branch `feat/fase-implantacao`, commit `882d848` (PR #
 | 2 | **15.2 — Remarcar a própria reserva** | O cliente troca para uma vaga válida em uma única operação. Se perder a disputa pelo novo horário, conserva o anterior. |
 | 3 | **15.3.1 — Validação automática** | Cada PR verifica a aplicação e recria o banco local para executar as suítes SQL antes do piloto. |
 | 4 | **15.3.2 — Disponibilidade e reserva** | Agenda, reserva e remarcação usam a mesma escala aprovada e respeitam o fechamento no fuso local. |
-| 5 | **16 — Primeira barbearia pronta para reservar** | O dono confirma o e-mail, retoma o cadastro, configura fuso, serviço, profissional e jornada, revisa o perfil e compartilha um link agendável. Recuperar a conta faz parte dessa entrega. |
-| 6 | **17 — Agenda da equipe** | Balcão e reserva pública respeitam quais profissionais executam cada serviço. A equipe consegue acompanhar alterações feitas em outra sessão. Antecedência, fechamento geral e troca de profissional entram conforme o cenário do piloto. |
-| 7 | **18 — Do atendimento ao caixa** | A gestão registra quanto recebeu, quando e por qual forma de pagamento, com vínculo ao atendimento e total correto na conferência diária. Depois vêm comissão histórica e correções rastreáveis. |
-| 8 | **19 — Recorrência e ocupação** | Experimentar oferta manual de vagas canceladas e agendamento de retorno. Considerar lista automatizada, recorrência fixa e promoções aplicáveis quando houver demanda observada. |
+| 5 | **15.3.3 — Permissões e suspensão** | Restringir as operações por papel e loja e aplicar a suspensão mesmo com sessão aberta. |
+| 6 | **16 — Primeira barbearia pronta para reservar** | O dono confirma o e-mail, retoma o cadastro, configura fuso, serviço, profissional e jornada, revisa o perfil e compartilha um link agendável. Recuperar a conta faz parte dessa entrega. |
+| 7 | **17 — Agenda da equipe** | Balcão e reserva pública respeitam quais profissionais executam cada serviço. A equipe consegue acompanhar alterações feitas em outra sessão. Antecedência, fechamento geral e troca de profissional entram conforme o cenário do piloto. |
+| 8 | **18 — Do atendimento ao caixa** | A gestão registra quanto recebeu, quando e por qual forma de pagamento, com vínculo ao atendimento e total correto na conferência diária. Depois vêm comissão histórica e correções rastreáveis. |
+| 9 | **19 — Recorrência e ocupação** | Experimentar oferta manual de vagas canceladas e agendamento de retorno. Considerar lista automatizada, recorrência fixa e promoções aplicáveis quando houver demanda observada. |
 | 9 | **20 — Operação comercial SaaS** | Definir plano, avaliação, cobrança, inadimplência e saída sem comprometer os atendimentos já agendados. Integrar cobrança quando houver sinais de uso recorrente e intenção de pagar. |
 
-O recorte inicial é uma barbearia pequena com link próprio e gestão de balcão. Comanda completa, estoque ligado à venda, pagamento dividido, avaliações e app nativo seguem como extensões condicionadas ao uso. Para um piloto com dados reais, confirmar acesso e suporte, privacidade, recuperação de conta, isolamento entre lojas e situação das migrações no ambiente de destino. A situação de produção das migrações `00033` a `00039` segue sem verificação.
+O recorte inicial é uma barbearia pequena com link próprio e gestão de balcão. Comanda completa, estoque ligado à venda, pagamento dividido, avaliações e app nativo seguem como extensões condicionadas ao uso. Para um piloto com dados reais, confirmar acesso e suporte, privacidade, recuperação de conta, isolamento entre lojas e situação das migrações no ambiente de destino. A situação de produção das migrações `00033` a `00040` segue sem verificação.
 
 ## Fase 15.1 — consultar e cancelar a própria reserva
 

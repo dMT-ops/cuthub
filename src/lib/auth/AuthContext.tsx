@@ -1,5 +1,6 @@
-import { createContext, useContext, useEffect, useMemo, useState } from 'react';
+import { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState } from 'react';
 import type { User, Session } from '@supabase/supabase-js';
+import { queryClient } from '../queryClient';
 import { supabase } from '../supabase';
 import { authService } from '@/services/auth.service';
 import { esquecerAreaAtual } from '@/lib/auth/areaAtual';
@@ -56,59 +57,78 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
   const [erroPerfil, setErroPerfil] = useState<string | null>(null);
   const [loading, setLoading] = useState(true);
 
+  const versao = useRef(0);
+  const ultimoPerfil = useRef<UsuarioPerfil | null>(null);
+
+  const aplicarPerfil = useCallback((novo: UsuarioPerfil | null) => {
+    const anterior = ultimoPerfil.current;
+    if (anterior && (anterior.id !== novo?.id || anterior.status !== novo.status ||
+        anterior.tipo !== novo.tipo || anterior.barbearia_id !== novo.barbearia_id)) {
+      queryClient.clear();
+    }
+    ultimoPerfil.current = novo;
+    setPerfil(novo);
+    setErroPerfil(null);
+  }, []);
+
+  const lerPerfil = useCallback(async (id: string, emSegundoPlano = false) => {
+    const leitura = ++versao.current;
+    if (!emSegundoPlano) setLoading(true);
+    try {
+      const novo = await authService.obterPerfil(id);
+      if (leitura === versao.current) aplicarPerfil(novo);
+    } catch (erro) {
+      if (leitura !== versao.current) return;
+      aplicarPerfil(null);
+      setErroPerfil(erro instanceof Error ? erro.message : 'Não foi possível carregar seu perfil.');
+    } finally {
+      if (leitura === versao.current) setLoading(false);
+    }
+  }, [aplicarPerfil]);
+
   useEffect(() => {
-    let mounted = true;
-
-    async function loadUserAndProfile(currentSession: Session | null) {
-      if (!currentSession?.user) {
-        if (mounted) {
-          setSession(null);
-          setUser(null);
-          setPerfil(null);
-          setErroPerfil(null);
-          setLoading(false);
-        }
-        return;
-      }
-
-      setSession(currentSession);
-      setUser(currentSession.user);
-
-      try {
-        const data = await authService.obterPerfil(currentSession.user.id);
-        if (mounted) {
-          setPerfil(data);
-          setErroPerfil(null);
-        }
-      } catch (err: any) {
-        // Falha de leitura não pode virar "usuário sem barbearia": o perfil
-        // anterior é descartado e o erro fica visível para o ProtectedRoute.
-        console.error('Falha ao carregar perfil:', err);
-        if (mounted) {
-          setPerfil(null);
-          setErroPerfil(err?.message || 'Não foi possível carregar seu perfil.');
-        }
-      } finally {
-        if (mounted) setLoading(false);
+    let recebeuEvento = false;
+    const invalidarLeituras = () => { versao.current += 1; };
+    function sincronizar(atual: Session | null) {
+      setSession(atual);
+      setUser(atual?.user ?? null);
+      if (atual) {
+        void lerPerfil(atual.user.id, ultimoPerfil.current?.id === atual.user.id);
+      } else {
+        invalidarLeituras();
+        aplicarPerfil(null);
+        setLoading(false);
       }
     }
 
-    // Inicial
-    supabase.auth.getSession().then(({ data: { session } }) => {
-      loadUserAndProfile(session);
+    const { data: { subscription } } = supabase.auth.onAuthStateChange((_evento, atual) => {
+      recebeuEvento = true;
+      sincronizar(atual);
     });
-
-    // Listen
-    const { data: { subscription } } = supabase.auth.onAuthStateChange((_event, session) => {
-      setLoading(true);
-      loadUserAndProfile(session);
+    void supabase.auth.getSession().then(({ data }) => {
+      if (!recebeuEvento) sincronizar(data.session);
     });
-
     return () => {
-      mounted = false;
+      recebeuEvento = true;
+      invalidarLeituras();
       subscription.unsubscribe();
     };
-  }, []);
+  }, [aplicarPerfil, lerPerfil]);
+
+  // A suspensão e as mudanças de papel não renovam o JWT. O banco aplica
+  // as regras imediatamente e a aba visível acompanha sem remontar o painel.
+  useEffect(() => {
+    if (!user || loading || erroPerfil) return;
+    const atualizar = () => {
+      if (!document.hidden) void lerPerfil(user.id, true);
+    };
+    const intervalo = window.setInterval(atualizar, 60_000);
+    window.addEventListener('focus', atualizar);
+    return () => {
+      window.clearInterval(intervalo);
+      window.removeEventListener('focus', atualizar);
+    };
+  }, [user, loading, erroPerfil, lerPerfil]);
 
   const signOut = async () => {
     // O chapéu (painel ou área do cliente) é da pessoa, não da aba: quem
@@ -118,36 +138,14 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
   };
 
   const recarregarPerfil = async () => {
-    if (!user) return;
-    setLoading(true);
-    try {
-      const data = await authService.obterPerfil(user.id);
-      setPerfil(data);
-      setErroPerfil(null);
-    } catch (err: any) {
-      console.error('Falha ao recarregar perfil:', err);
-      setPerfil(null);
-      setErroPerfil(err?.message || 'Não foi possível carregar seu perfil.');
-    } finally {
-      setLoading(false);
-    }
+    if (user) await lerPerfil(user.id);
   };
 
-  const barbeariaId = perfil?.barbearia_id ?? null;
-  const tipo = perfil?.tipo ?? null;
-
-  const podeGerenciarUsuarios = perfil?.tipo === 'owner' || perfil?.tipo === 'admin_supremo';
-
-  /**
-   * Conta suspensa pela plataforma (Fase 7).
-   *
-   * Fonte unica da verdade, como `podeOperar`: a barreira de rota le daqui, e
-   * nao de `perfil.status` espalhado por tela. A checagem do banco continua
-   * valendo por cima disto -- isto aqui e conveniencia de interface, nao a
-   * tranca. Quem chamar a API direto passa por baixo, e por isso as RPCs
-   * criticas tambem checam.
-   */
   const contaSuspensa = perfil?.status === 'suspenso';
+  const barbeariaId = contaSuspensa ? null : perfil?.barbearia_id ?? null;
+  const tipo = perfil?.tipo ?? null;
+  const podeGerenciarUsuarios = !contaSuspensa &&
+    (tipo === 'admin_supremo' || (tipo === 'owner' && !!barbeariaId));
 
   const { podeOperar, motivoBloqueio } = useMemo(() => {
     if (!perfil) {

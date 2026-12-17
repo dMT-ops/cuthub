@@ -4,6 +4,8 @@ Este registro distingue o comportamento vigente, as recomendações para a próx
 
 ## Decisões vigentes no produto
 
+- **Suspender sem apagar vínculos.** O banco restringe o acesso privado da conta enquanto durar a suspensão. A agenda da loja e o histórico são preservados. A administração registra a suspensão e a reativação. [Regras por papel](../../README.md#permissões-e-suspensão-de-contas)
+
 - **Separar pedido e confirmação.** A reserva pública nasce pendente. A confirmação muda o estado e gera o aviso correspondente. Na fase 15.1 validada localmente, os lembretes de comparecimento exigem confirmação. [Reserva pública](../../supabase/migrations/00019_promocoes_e_agendamento_publico.sql) · [Notificações](../../supabase/migrations/00032_vinculo_em_todas_e_alarme_do_cron.sql)
 - **Usar o calendário da loja.** Agenda, reserva e conferência diária interpretam datas e horários no fuso cadastrado. Os indicadores globais têm referência de São Paulo. [Regras de data e hora](../../README.md#como-o-cuthub-interpreta-datas-e-horários)
 - **Preservar o atendimento diante de conflito.** Hoje a gestão remarca reservas confirmadas. Quando a nova vaga é ocupada, o horário original é preservado. A fase 15.2 aplica a mesma garantia ao cliente titular de uma reserva futura pendente ou confirmada. Uma única operação altera a data e a hora, preservando duração, preço, serviços, profissional e status. [Fluxo atual](../../README.md#remarcar-um-atendimento)
