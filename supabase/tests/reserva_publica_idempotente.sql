@@ -5,7 +5,9 @@ SET LOCAL search_path = public, extensions;
 SELECT plan(7);
 
 CREATE TEMP TABLE pedido_teste AS
-SELECT gen_random_uuid() AS tentativa_id, gen_random_uuid() AS profissional_id,
+SELECT jsonb_build_object(s.id::text, jsonb_build_object('precoCentavos', (s.preco * 100)::bigint,
+       'duracaoMinutos', s.duracao_minutos)) AS oferta,
+       gen_random_uuid() AS tentativa_id, gen_random_uuid() AS profissional_id,
        c.barbearia_id, c.usuario_id, s.id AS servico_id,
        -- O feriado geral da 00008 termina 11 dias após o seed.
        ((now() AT TIME ZONE 'America/Sao_Paulo')::date + 14 + time '10:00')
@@ -37,13 +39,13 @@ SELECT is((SELECT consultar_tentativa_de_reserva(tentativa_id) FROM pedido_teste
           NULL::uuid, 'Tentativa nova não tem reserva');
 
 CREATE TEMP TABLE resultado AS
-SELECT agendar_com_tentativa(tentativa_id, barbearia_id, profissional_id, ARRAY[servico_id], inicio) AS id
+SELECT agendar_com_oferta(tentativa_id, barbearia_id, profissional_id, ARRAY[servico_id], inicio, oferta) AS id
   FROM pedido_teste;
 SELECT ok((SELECT id IS NOT NULL FROM resultado), 'A confirmação grava a reserva');
 SELECT is((SELECT consultar_tentativa_de_reserva(tentativa_id) FROM pedido_teste),
           (SELECT id FROM resultado), 'O titular recupera a reserva');
-SELECT is((SELECT agendar_com_tentativa(tentativa_id, barbearia_id, profissional_id,
-                                       ARRAY[servico_id], inicio + interval '1 hour') FROM pedido_teste),
+SELECT is((SELECT agendar_com_oferta(tentativa_id, barbearia_id, profissional_id,
+                                       ARRAY[servico_id], inicio + interval '1 hour', oferta) FROM pedido_teste),
           (SELECT id FROM resultado), 'Reenvio com a mesma chave devolve a reserva original');
 
 RESET ROLE;

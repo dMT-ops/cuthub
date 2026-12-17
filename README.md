@@ -140,6 +140,27 @@ As contas abaixo usam a senha `senha123` no Supabase local.
 
 ## Validação
 
+### Disponibilidade da agenda
+
+Aplique a [migração 00039](supabase/migrations/00039_disponibilidade_unificada.sql)
+após a 00038 e antes de publicar o frontend. A grade pública, o balcão e as
+remarcações consultam a mesma regra no banco. As vagas começam a cada 15 minutos
+a partir do início de cada faixa ativa e aprovada, no fuso da barbearia.
+O atendimento precisa caber inteiro na faixa. Pode terminar no fechamento ou
+no início de um bloqueio. Só bloqueios aprovados, gerais ou individuais, retiram
+vagas. Turnos que atravessam a meia-noite permanecem fora do modelo.
+
+O cliente confirma com `agendar_com_oferta`. Clientes antigos que ainda chamam
+`agendar_como_cliente` ou `agendar_com_tentativa` precisam atualizar o fluxo
+antes da migração. A remarcação preserva a duração original. A grade é
+revalidada ao gravar e o banco impede que duas reservas ocupem a mesma vaga.
+
+```bash
+npx supabase test db --local supabase/tests/disponibilidade_unificada.sql
+```
+
+### Reservas do cliente
+
 A remarcação do cliente depende da migração
 [`00038`](supabase/migrations/00038_remarcacao_da_reserva_pelo_cliente.sql).
 Aplique-a após a `00037` antes de disponibilizar o frontend correspondente.

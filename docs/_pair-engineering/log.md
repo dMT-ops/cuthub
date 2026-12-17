@@ -2315,3 +2315,15 @@ A validação por PR separa aplicação e banco. Em uma cópia limpa sem
 O job usa valores fictícios somente no Vitest. As suítes de reserva agora
 criam horários após o feriado do seed, que interferiu em três suítes na
 base local já existente. Passaram 147 testes da aplicação e 47 do banco.
+
+## 2026-12-17 — Fase 15.3.2 [Codex]
+
+Na 00038 a confirmação aceitava jornada pendente e comparava o término
+sem o dia. A 00039 compartilha o cálculo de vagas entre a grade pública,
+a remarcação e o balcão. As confirmações antigas sem oferta perderam acesso
+direto. O teste de idempotência agora usa o mesmo caminho do cliente.
+
+Passaram 147 testes da aplicação, 65 SQL e o build. A disputa em duas
+conexões locais gravou uma reserva. Os testes em UTC confirmaram a retomada,
+a revisão da oferta e a criação pelo balcão. Próxima revisão sugerida para
+permissões e contas suspensas. Produção sem verificação.
