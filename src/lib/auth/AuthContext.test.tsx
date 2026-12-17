@@ -1,5 +1,6 @@
 import { describe, expect, it, vi, beforeEach } from 'vitest';
-import { renderHook, waitFor } from '@testing-library/react';
+import { queryClient } from '@/lib/queryClient';
+import { act, renderHook, waitFor } from '@testing-library/react';
 import { AuthProvider, useAuth } from './AuthContext';
 import { authService } from '@/services/auth.service';
 
@@ -83,5 +84,53 @@ describe('AuthContext — podeOperar', () => {
 
     await waitFor(() => expect(result.current.erroPerfil).toBeNull());
     expect(result.current.podeOperar).toBe(true);
+  });
+
+  it('atualiza a suspensão no foco, limpa o cache e reconhece a reativação', async () => {
+    const perfil = { id: 'u1', tipo: 'owner', barbearia_id: 'b1', status: 'ativo' };
+    obterPerfil.mockResolvedValue(perfil as never);
+    const { result } = montar();
+    await waitFor(() => expect(result.current.podeGerenciarUsuarios).toBe(true));
+    queryClient.setQueryData(['agenda-teste'], ['reserva']);
+
+    obterPerfil.mockResolvedValue({ ...perfil, status: 'suspenso' } as never);
+    window.dispatchEvent(new Event('focus'));
+    await waitFor(() => expect(result.current.contaSuspensa).toBe(true));
+    expect(result.current.podeGerenciarUsuarios).toBe(false);
+    expect(result.current.barbeariaId).toBeNull();
+    expect(queryClient.getQueryData(['agenda-teste'])).toBeUndefined();
+
+    obterPerfil.mockResolvedValue(perfil as never);
+    window.dispatchEvent(new Event('focus'));
+    await waitFor(() => expect(result.current.podeOperar).toBe(true));
+  });
+
+  it('retira o acesso à gestão ao mudar de papel na mesma sessão', async () => {
+    const perfil = { id: 'u1', tipo: 'owner', barbearia_id: 'b1', status: 'ativo' };
+    obterPerfil.mockResolvedValue(perfil as never);
+    const { result } = montar();
+    await waitFor(() => expect(result.current.podeGerenciarUsuarios).toBe(true));
+    obterPerfil.mockResolvedValue({ ...perfil, tipo: 'gerente' } as never);
+    window.dispatchEvent(new Event('focus'));
+    await waitFor(() => expect(result.current.podeGerenciarUsuarios).toBe(false));
+    expect(result.current.podeOperar).toBe(true);
+  });
+
+  it('ignora uma leitura antiga que termina depois da suspensão', async () => {
+    const ativo = { id: 'u1', tipo: 'owner', barbearia_id: 'b1', status: 'ativo' };
+    obterPerfil.mockResolvedValue(ativo as never);
+    const { result } = montar();
+    await waitFor(() => expect(result.current.podeOperar).toBe(true));
+
+    let concluir!: () => void;
+    obterPerfil.mockImplementationOnce(() => new Promise(resolve => {
+      concluir = () => resolve(ativo as never);
+    }));
+    window.dispatchEvent(new Event('focus'));
+    obterPerfil.mockResolvedValue({ ...ativo, status: 'suspenso' } as never);
+    window.dispatchEvent(new Event('focus'));
+    await waitFor(() => expect(result.current.contaSuspensa).toBe(true));
+    await act(async () => concluir());
+    expect(result.current.podeOperar).toBe(false);
   });
 });

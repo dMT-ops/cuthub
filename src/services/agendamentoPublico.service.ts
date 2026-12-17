@@ -97,6 +97,7 @@ const HORARIOS_INVALIDOS: Array<[string, string]> = [
 ];
 
 const MENSAGENS: Array<[string, string]> = [
+  ['Conta suspensa', 'Sua conta foi suspensa. Entre em contato com o suporte do CutHub.'],
   ['Agendamento desta tentativa foi removido', 'O agendamento desta tentativa foi removido. Confira em Meus agendamentos.'],
   ['Selecione ao menos um servico', 'Selecione ao menos um serviço.'],
   ['Algum servico selecionado nao esta disponivel', 'Algum serviço escolhido não está mais disponível.'],

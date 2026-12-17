@@ -2327,3 +2327,16 @@ Passaram 147 testes da aplicação, 65 SQL e o build. A disputa em duas
 conexões locais gravou uma reserva. Os testes em UTC confirmaram a retomada,
 a revisão da oferta e a criação pelo balcão. Próxima revisão sugerida para
 permissões e contas suspensas. Produção sem verificação.
+
+## 2026-12-17 — Fase 15.3.3 [Codex]
+
+A 00040 cobre as cinco operações de gestão e cadastro indicadas na 00022,
+restringe as permissões de funções internas e preserva a leitura do perfil
+próprio para explicar a suspensão. A tela confere mudanças de acesso ao
+recuperar o foco e a cada minuto em primeiro plano. Uma resposta anterior
+não pode restaurar permissões após uma leitura mais recente.
+
+Passaram 150 testes da aplicação, 101 verificações SQL e o build. O lint
+registrou 13 avisos. As suítes SQL usam rollback. No teste móvel local foram
+removidos a conta fictícia e os registros de auditoria exclusivos do cenário.
+Produção não foi acessada. A autoria das ações do balcão segue pendente.

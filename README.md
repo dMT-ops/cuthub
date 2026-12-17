@@ -140,6 +140,31 @@ As contas abaixo usam a senha `senha123` no Supabase local.
 
 ## Validação
 
+### Permissões e suspensão de contas
+
+A [migração 00040](supabase/migrations/00040_permissoes_contas_suspensas.sql)
+deve ser aplicada após a 00039. Ela amplia a proteção da 00022.
+
+| Conta | Acesso |
+|---|---|
+| Proprietário ativo | Cadastra clientes e profissionais e administra gestores da própria loja. O fundador e o próprio acesso são protegidos. |
+| Gerente ativo | Cadastra clientes e profissionais na própria loja. Não administra gestores. |
+| Profissional ativo | Mantém a agenda da própria ficha ativa no vínculo atual. Não cadastra clientes ou equipe pelas funções de gestão. |
+| Cliente ativo | Consulta e gerencia as próprias reservas conforme as regras de agendamento. |
+| Administração da plataforma | Suspende e reativa contas com auditoria. Mantém o acesso administrativo entre lojas. |
+| Conta suspensa | Pode consultar o próprio perfil para ver o bloqueio e sair. O catálogo público continua disponível. |
+
+A suspensão vale para novas operações no banco mesmo com sessão já iniciada.
+A tela relê o perfil ao recuperar o foco e a cada minuto enquanto visível.
+Ao detectar mudança de acesso, limpa os dados em cache. A reativação preserva
+os vínculos. Suspender uma conta não cancela reservas nem suspende a loja.
+
+Com o seed local, execute os testes de papéis, isolamento e reativação.
+
+```bash
+npx supabase test db --local supabase/tests/permissoes_contas_suspensas.sql
+```
+
 ### Disponibilidade da agenda
 
 Aplique a [migração 00039](supabase/migrations/00039_disponibilidade_unificada.sql)

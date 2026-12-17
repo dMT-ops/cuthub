@@ -21,6 +21,7 @@ export interface Gestor {
  * com o nome da constraint — trocar o texto no SQL exige trocar aqui também.
  */
 const MENSAGENS: Array<[string, string]> = [
+  ['Conta suspensa', 'Sua conta foi suspensa. Entre em contato com o suporte do CutHub.'],
   ['Nao existe conta com este e-mail', 'Não existe conta com este e-mail. Peça para a pessoa criar a conta primeiro.'],
   ['Esta conta ja tem acesso', 'Esta conta já tem acesso a esta barbearia.'],
   ['Esta conta ja pertence a outra barbearia', 'Esta conta já pertence a outra barbearia.'],
